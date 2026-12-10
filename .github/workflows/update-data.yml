@@ -39,6 +39,9 @@ jobs:
           test -s priests.json
           test -s parishes.json
 
+      - name: Update priest posting history
+        run: python3 build_history.py
+
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions"
@@ -48,7 +51,7 @@ jobs:
           git pull --rebase --autostash
 
           # Stage files
-          git add priests.json parishes.json
+          git add priests.json parishes.json history.json
 
           # Commit only if there are changes
           if git diff --cached --quiet; then
