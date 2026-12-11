@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
 <title>Clergy &amp; Parish Directory — Archdiocese of Changanacherry</title>
 <script>
 /* apply saved theme before first paint (no flash) */
@@ -123,8 +124,8 @@ svg.i{width:1.1em;height:1.1em;flex:none;stroke:currentColor;fill:none;stroke-wi
 .acts{display:flex;gap:8px;padding:10px 16px 14px;border-top:1px dashed var(--line);flex-wrap:wrap}
 .act{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;font-weight:600;font-size:13px;text-decoration:none;border:1px solid var(--line);background:var(--surface2);color:var(--ink);min-height:38px}
 .act:hover{border-color:var(--brand);color:var(--brand)}
-.act.call{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
-.act.call:hover{filter:brightness(1.08);color:var(--brand-ink)}
+.act.num{background:var(--surface2);color:var(--ink);cursor:text;user-select:text;-webkit-user-select:text}
+.act.num svg{color:var(--brand)}
 .act.off{opacity:.55;pointer-events:none}
 .pl{margin:10px 0 0;padding:0;list-style:none;font-size:13px}
 .pl li{padding:5px 0;border-top:1px dashed var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center}
@@ -222,8 +223,6 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(4
       <select id="p-forane" aria-label="Forane"><option value="">All foranes</option></select>
       <select id="p-sort" aria-label="Sort">
         <option value="name">Sort: Name A–Z</option>
-        <option value="age-old">Age: oldest first</option>
-        <option value="age-young">Age: youngest first</option>
         <option value="ord-old">Ordained: oldest first</option>
         <option value="ord-new">Ordained: newest first</option>
         <option value="join-new">Recently joined posting</option>
@@ -253,7 +252,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(4
   </section>
 </main>
 
-<footer class="wrap">Data refreshed daily from the Archdiocese parish system · <span id="stamp"></span> · Page version 11 Dec 2026</footer>
+<footer class="wrap">Data refreshed daily from the Archdiocese parish system · <span id="stamp"></span> · Page version 11 Dec 2026 (b)</footer>
 
 <dialog id="dlg" aria-labelledby="dlg-title"><div id="dlg-body"></div></dialog>
 
@@ -267,10 +266,10 @@ const ico=(n,cls='')=>`<svg class="i ${cls}" aria-hidden="true"><use href="#i-${
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DATE=/^(\d{4})-(\d{2})-(\d{2})/;
 
-/* ---------- dates & age (always full date WITH year) ---------- */
+/* ---------- dates (birth year and age are never shown) ---------- */
 const fmt=d=>{const m=DATE.exec(d||'');return m?`${+m[3]} ${MON[+m[2]-1]} ${m[1]}`:'—'};
 const LONG=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const fmtLong=d=>{const m=DATE.exec(d||'');return m?`${+m[3]} ${LONG[+m[2]-1]} ${m[1]}`:'—'};
+const fmtDM=d=>{const m=DATE.exec(d||'');return m?`${+m[3]} ${LONG[+m[2]-1]}`:'—'};   // birthday: day and month only
 const fullAge=d=>{                                    // completed years since a date
   const m=DATE.exec(d||'');if(!m)return null;
   const n=new Date(),mo=n.getMonth()+1;let a=n.getFullYear()-(+m[1]);
@@ -300,8 +299,8 @@ function phone(raw){
   return {show:t,tel:intl?'+'+intl:d};
 }
 const phones=p=>[p.mobile,p.mobile2].map(phone).filter(Boolean).filter((x,i,a)=>a.findIndex(y=>y.tel===x.tel)===i);
-const callBtn=(ph,label)=>`<a class="act call" href="tel:${esc(ph.tel)}">${ico('phone')}${esc(label||'Call')}</a>`;
-const telLink=raw=>{const ph=phone(raw);return ph?`<a href="tel:${esc(ph.tel)}">${esc(ph.show)}</a>`:''};
+const numChip=(ph,prefix)=>`<span class="act num">${ico('phone')}${prefix?esc(prefix)+': ':''}${esc(ph.show)}</span>`;   // visible, NOT clickable
+const telLink=raw=>{const ph=phone(raw);return ph?esc(ph.show):''};
 
 let PR=[],PA=[],parishByKey=new Map(),priestByName=new Map(),HIST={};
 let pStatus='',pShown=48,rShown=48;
@@ -334,7 +333,7 @@ async function load(){
     p.ms=p.current_ministry.map(m=>({...m,parish:parishByKey.get(norm(m.parish_name+m.parish_place))||null}))
       .sort((x,y)=>(+y.is_primary_ministry)-(+x.is_primary_ministry)||String(y.join_date).localeCompare(String(x.join_date)));
     p.main=p.ms[0]||null;p.forane=p.main&&p.main.parish?p.main.parish.forane_name:'';
-    p.age=fullAge(p.date_of_birth);p.ph=phones(p);
+    p.ph=phones(p);
     p.blob=norm([p.name,p.nickname,p.mobile,p.mobile2,p.nativeparish,p.nativeparishplace,...p.ms.flatMap(m=>[m.parish_name,m.parish_place,m.ministry_designation_name])].join(' '));
   });
   PA.forEach(r=>{r.blob=norm([r.parish_name,r.parish_place,r.address,r.email,r.phone,r.forane_name,...r.priests.map(p=>p.name+p.nickname)].join(' '))});
@@ -385,11 +384,11 @@ function priestCard(p){
       <div class="cn">${esc(pre)} ${esc(p.name)}</div>
       ${p.nickname?`<div class="nick">“${esc(p.nickname)}”</div>`:''}
       <div class="ln">${ico('brief')}<span>${m?`<b>${esc(m.ministry_designation_name)}</b> · ${esc(tidy(m.parish_name))}${m.parish_place?', '+esc(tidy(m.parish_place)):''}`:'No current posting'}</span></div>
-      <div class="ln">${ico('cake')}<span>${p.age!==null?`<b>Age ${p.age}</b> · `:''}Born ${fmtLong(p.date_of_birth)}</span></div>
+      <div class="ln">${ico('cake')}<span>Birthday ${fmtDM(p.date_of_birth)}</span></div>
       <div class="ln">${ico('cross')}<span>Ordained ${yr?yr:'—'}${ord!==null?` · ${ord} yrs`:''}</span></div>
       <div class="row"><span class="badge b-${esc(p.status)}">${esc(p.status)}</span>${p.ms.length>1?`<span class="badge b-role">+${p.ms.length-1} more role${p.ms.length>2?'s':''}</span>`:''}</div>
     </div></button>
-    <div class="acts">${first?callBtn(first,first.show):`<span class="act off">${ico('phone')}No number</span>`}</div>
+    <div class="acts">${first?p.ph.map(x=>numChip(x)).join(''):`<span class="act off">${ico('phone')}No number</span>`}</div>
   </article>`;
 }
 function filteredPriests(){
@@ -397,8 +396,6 @@ function filteredPriests(){
   const L=PR.filter(p=>(!q||p.blob.includes(q))&&(!pStatus||p.status===pStatus)&&(!ro||p.ms.some(m=>m.ministry_designation_name===ro))&&(!fo||p.forane===fo));
   const s=x=>String(x||'');
   const key={name:(a,b)=>a.name.localeCompare(b.name),
-    'age-old':(a,b)=>s(a.date_of_birth).localeCompare(s(b.date_of_birth)),
-    'age-young':(a,b)=>s(b.date_of_birth).localeCompare(s(a.date_of_birth)),
     'ord-old':(a,b)=>s(a.date_of_ordination).localeCompare(s(b.date_of_ordination)),
     'ord-new':(a,b)=>s(b.date_of_ordination).localeCompare(s(a.date_of_ordination)),
     'join-new':(a,b)=>s(b.main?.join_date).localeCompare(s(a.main?.join_date))}[so];
@@ -407,8 +404,7 @@ function filteredPriests(){
 function renderPriests(reset){
   if(reset)pShown=48;
   const L=filteredPriests(),cnt=s=>PR.filter(p=>p.status===s).length;
-  const ages=PR.map(p=>p.age).filter(a=>a!==null),avg=ages.length?Math.round(ages.reduce((x,y)=>x+y,0)/ages.length):'—';
-  $('#p-stats').innerHTML=[['users','Total priests',PR.length],['cross','Active',cnt('Active')],['home','Retired',cnt('Retired')],['cake','Average age',avg]]
+  $('#p-stats').innerHTML=[['users','Total priests',PR.length],['cross','Active',cnt('Active')],['home','Retired',cnt('Retired')],['church','Parishes',PA.length]]
     .map(([i,k,v])=>`<div class="stat"><div class="ic">${ico(i)}</div><div><b>${v}</b><span>${k}</span></div></div>`).join('');
   $('#p-count').textContent=`Showing ${Math.min(pShown,L.length)} of ${L.length} priests`;
   $('#p-grid').innerHTML=L.length?L.slice(0,pShown).map(priestCard).join(''):'<div class="empty">No priests match these filters.</div>';
@@ -440,16 +436,13 @@ function pastPriests(r){
 function priestModal(name){
   const p=priestByName.get(norm(name));if(!p)return;
   const pre=(p.main&&p.main.name_prefix)||'Fr.',ord=fullAge(p.date_of_ordination);
-  const acts=p.ph.map((ph,i)=>callBtn(ph,i?`Call ${ph.show}`:`Call ${ph.show}`)).join('');
   $('#dlg-body').innerHTML=`<div class="mh st-${esc(p.status)}">${photo(p.photo,p.name)}<div><h2 id="dlg-title">${esc(pre)} ${esc(p.name)}</h2>
     ${p.nickname?`<div class="nick">“${esc(p.nickname)}”</div>`:''}<div class="row"><span class="badge b-${esc(p.status)}">${esc(p.status)}</span></div></div>
     <button class="x" type="button" data-close aria-label="Close">✕</button></div>
   <div class="mb">
-  ${acts?`<div class="macts">${acts}</div>`:''}
   <h3>At a glance</h3>
   <div class="facts">
-    <div class="fact"><span>Age</span><b>${p.age!==null?p.age+' years':'—'}</b></div>
-    <div class="fact"><span>Date of birth</span><b>${fmtLong(p.date_of_birth)}</b></div>
+    <div class="fact"><span>Birthday</span><b>${fmtDM(p.date_of_birth)}</b></div>
     <div class="fact"><span>Ordained</span><b>${fmt(p.date_of_ordination)}</b>${ord!==null?`<small>${ord} years of priesthood</small>`:''}</div>
     <div class="fact"><span>Native parish</span><b>${esc(tidy(p.nativeparish)||'—')}${p.nativeparishplace?', '+esc(tidy(p.nativeparishplace)):''}</b></div>
   </div>
@@ -457,7 +450,7 @@ function priestModal(name){
   ${p.ms.length?`<ul class="tl">${p.ms.map(m=>`<li class="${+m.is_primary_ministry?'':'sec'}"><b>${esc(m.ministry_designation_name)}</b>${+m.is_primary_ministry?' <span class="badge b-role">Primary</span>':''}<br>
      ${m.parish?`<button class="link" type="button" data-parish="${esc(m.parish.parish_id)}">${esc(m.parish_name)}</button>`:esc(tidy(m.parish_name))}${m.parish_place?', '+esc(tidy(m.parish_place)):''}
      <div class="cs">Since ${fmt(m.join_date)}${span(m.join_date)?' · '+span(m.join_date):''}</div></li>`).join('')}</ul>`:'<div class="cs">No current posting recorded.</div>'}
-  <h3>Contact</h3><dl class="kv"><dt>Mobile</dt><dd>${p.ph.map(x=>`<a href="tel:${esc(x.tel)}">${esc(x.show)}</a>`).join(' · ')||'—'}</dd></dl>
+  <h3>Contact</h3><dl class="kv"><dt>Mobile</dt><dd>${p.ph.map(x=>esc(x.show)).join(' · ')||'—'}</dd></dl>
   ${prevPostings(p)}</div>`;
   openDlg();
 }
@@ -479,7 +472,7 @@ function parishCard(r){
       <div class="row"><span class="badge b-cat">${esc(r.cat)}</span></div>
       <ul class="pl">${r.priests.length?r.priests.map(p=>{const x=phone(p.mobile);return `<li><span class="who">${esc(p.name_prefix||'Fr.')} ${esc(tidy(p.name))}<br><span class="cs">${esc(p.ministry_designation_name)}</span></span></li>`}).join(''):'<li class="cs">No priest listed</li>'}</ul>
     </div></button>
-    <div class="acts">${ph?callBtn(ph,'Parish office'):''}${r.email?`<a class="act" href="mailto:${esc(tidy(r.email))}">${ico('mail')}Email</a>`:''}${!ph&&!r.email?`<span class="act off">${ico('phone')}No contact</span>`:''}</div>
+    <div class="acts">${ph?numChip(ph,'Office'):''}${r.email?`<a class="act" href="mailto:${esc(tidy(r.email))}">${ico('mail')}Email</a>`:''}${!ph&&!r.email?`<span class="act off">${ico('phone')}No contact</span>`:''}</div>
   </article>`;
 }
 function renderParishes(reset){
@@ -500,12 +493,12 @@ function parishModal(id){
     <div class="cs">${esc(r.parish_place)}</div><div class="row"><span class="badge b-cat" style="color:#fff">${esc(r.cat)}</span></div></div>
     <button class="x" type="button" data-close aria-label="Close">✕</button></div>
   <div class="mb">
-  <div class="macts">${ph?callBtn(ph,'Call office'):''}${r.email?`<a class="act" href="mailto:${esc(tidy(r.email))}">${ico('mail')}Email</a>`:''}${web?`<a class="act" href="${esc(web)}" target="_blank" rel="noopener">${ico('globe')}Website</a>`:''}<a class="act" href="${esc(maps)}" target="_blank" rel="noopener">${ico('map')}Map</a></div>
+  <div class="macts">${ph?numChip(ph,'Office'):''}${r.email?`<a class="act" href="mailto:${esc(tidy(r.email))}">${ico('mail')}Email</a>`:''}${web?`<a class="act" href="${esc(web)}" target="_blank" rel="noopener">${ico('globe')}Website</a>`:''}<a class="act" href="${esc(maps)}" target="_blank" rel="noopener">${ico('map')}Map</a></div>
   <h3>Priests</h3>
   ${r.priests.length?`<ul class="tl">${r.priests.map(p=>{const known=priestByName.has(norm(p.name)),pp=[phone(p.mobile),phone(p.mobile2)].filter(Boolean);return `<li class="${+p.is_primary_ministry?'':'sec'}">
     ${known?`<button class="link" type="button" data-priest="${esc(tidy(p.name))}">${esc(p.name_prefix||'Fr.')} ${esc(tidy(p.name))}</button>`:`<b>${esc(p.name_prefix||'Fr.')} ${esc(tidy(p.name))}</b>`}
     <div class="cs">${esc(p.ministry_designation_name)} · since ${fmt(p.join_date)}${span(p.join_date)?' ('+span(p.join_date)+')':''}</div>
-    ${pp.length?`<div class="row">${pp.map(x=>`<a class="act call" href="tel:${esc(x.tel)}">${ico('phone')}${esc(x.show)}</a>`).join('')}</div>`:''}</li>`}).join('')}</ul>`:'<div class="cs">No priest listed.</div>'}
+    ${pp.length?`<div class="row">${pp.map(x=>numChip(x)).join('')}</div>`:''}</li>`}).join('')}</ul>`:'<div class="cs">No priest listed.</div>'}
   <h3>Details</h3><dl class="kv">
     <dt>Forane</dt><dd>${r.forane_name==='—'?'—':esc(r.forane_name)+' Forane'}</dd>
     <dt>Address</dt><dd>${esc(tidy(r.address)||'—')}</dd>
