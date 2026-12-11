@@ -120,7 +120,7 @@ svg.i{width:1.1em;height:1.1em;flex:none;stroke:currentColor;fill:none;stroke-wi
 .ln b{color:var(--ink);font-weight:600}
 .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
 .badge{font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
-.b-Active{color:var(--green)}.b-Retired{color:var(--grey)}.b-Demised{color:#777}.b-cat{color:var(--blue)}.b-role{color:var(--brand)}.b-gold{color:var(--gold)}
+.b-Active{color:var(--green)}.b-Retired{color:var(--grey)}.b-Demised{color:#777}.b-Ext{color:var(--blue)}.st-Ext .ph,.st-Ext .ini{border-color:var(--blue)}.b-cat{color:var(--blue)}.b-role{color:var(--brand)}.b-gold{color:var(--gold)}
 .acts{display:flex;gap:8px;padding:10px 16px 14px;border-top:1px dashed var(--line);flex-wrap:wrap}
 .act{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;font-weight:600;font-size:13px;text-decoration:none;border:1px solid var(--line);background:var(--surface2);color:var(--ink);min-height:38px}
 .act:hover{border-color:var(--brand);color:var(--brand)}
@@ -164,6 +164,9 @@ dialog::backdrop{background:rgba(15,9,7,.6);backdrop-filter:blur(3px)}
 .tl li.sec::before{background:var(--gold);box-shadow:none}
 .link{background:none;border:0;padding:0;color:var(--brand);text-decoration:underline;text-align:left;font-weight:600}
 .note{font-size:12px;color:var(--muted);margin-top:10px}
+.extnote{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 14px;padding:12px 16px;border-radius:14px;border:1px dashed var(--blue);background:var(--surface);color:var(--muted);font-size:13px}
+.extnote b{color:var(--ink)}
+.extnote[hidden]{display:none}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(40px + env(safe-area-inset-bottom))}
 @media (max-width:700px){.tools{grid-template-columns:1fr 1fr}.field{grid-column:1/-1}}
 @media (max-width:520px){.tab{flex:1;justify-content:center;padding:9px 10px}.hero p{letter-spacing:.08em}.kv{grid-template-columns:96px 1fr}.rj-slide .ph,.rj-slide .ini{width:70px;height:70px}.mh .ph,.mh .ini{width:72px;height:72px}.grid{grid-template-columns:1fr}}
@@ -217,6 +220,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(4
       <div class="dots" id="rj-dots" role="tablist" aria-label="Choose slide"></div>
     </section>
     <div class="stats" id="p-stats"></div>
+    <div class="extnote" id="p-extnote" hidden></div>
     <div class="tools">
       <div class="field"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="p-q" type="search" placeholder="Search name, nickname, parish, place, phone…" aria-label="Search priests"></div>
       <select id="p-role" aria-label="Designation"><option value="">All designations</option></select>
@@ -252,7 +256,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(4
   </section>
 </main>
 
-<footer class="wrap">Data refreshed daily from the Archdiocese parish system · <span id="stamp"></span> · Page version 11 Dec 2026 (b)</footer>
+<footer class="wrap">Data refreshed daily from the Archdiocese parish system · <span id="stamp"></span> · Page version 11 Dec 2026 (c)</footer>
 
 <dialog id="dlg" aria-labelledby="dlg-title"><div id="dlg-body"></div></dialog>
 
@@ -302,9 +306,11 @@ const phones=p=>[p.mobile,p.mobile2].map(phone).filter(Boolean).filter((x,i,a)=>
 const numChip=(ph,prefix)=>`<span class="act num">${ico('phone')}${prefix?esc(prefix)+': ':''}${esc(ph.show)}</span>`;   // visible, NOT clickable
 const telLink=raw=>{const ph=phone(raw);return ph?esc(ph.show):''};
 
-let PR=[],PA=[],parishByKey=new Map(),priestByName=new Map(),HIST={};
+let EXT=[],extMap=new Map(),PR=[],PA=[],parishByKey=new Map(),priestByName=new Map(),HIST={};
 let pStatus='',pShown=48,rShown=48;
 const pkey=m=>[...norm((m.parish_name||'')+(m.parish_place||''))].sort().join('');
+const extKeyFor=(q,r)=>{const nm=tidy(q.name);return nm?'ext:'+(q.arch_priest_id||norm(nm)):'ext:blank:'+r.parish_id+'-'+norm((q.ministry_designation_name||'')+(q.join_date||''))};
+const ORDER=/\b(OFM(?:\s*Conv\.?|\s*Cap\.?)?|[A-Z]{2,6})\b/;
 const histOf=p=>HIST[`${p.date_of_birth}|${p.date_of_ordination}`]||null;
 const uniq=a=>[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y));
 const fill=(sel,v)=>{$(sel).insertAdjacentHTML('beforeend',v.map(x=>`<option>${esc(x)}</option>`).join(''))};
@@ -337,6 +343,19 @@ async function load(){
     p.blob=norm([p.name,p.nickname,p.mobile,p.mobile2,p.nativeparish,p.nativeparishplace,...p.ms.flatMap(m=>[m.parish_name,m.parish_place,m.ministry_designation_name])].join(' '));
   });
   PA.forEach(r=>{r.blob=norm([r.parish_name,r.parish_place,r.address,r.email,r.phone,r.forane_name,...r.priests.map(p=>p.name+p.nickname)].join(' '))});
+  /* priests assigned in parishes.json but missing from priests.json — kept in their own list */
+  PA.forEach(r=>r.priests.forEach(q=>{
+    const nm=tidy(q.name);if(nm&&priestByName.has(norm(nm)))return;
+    const k=extKeyFor(q,r);let e=extMap.get(k);
+    if(!e){e={ext:true,key:k,stcls:'Ext',status:'Parish list only',name:nm||'Name not recorded',unnamed:!nm,nickname:tidy(q.nickname),photo:q.photo,
+      mobile:q.mobile,mobile2:q.mobile2,date_of_birth:'',date_of_ordination:'',ms:[],order:(ORDER.exec(nm)||[])[1]||''};extMap.set(k,e);EXT.push(e)}
+    e.ms.push({parish_name:r.parish_name,parish_place:r.parish_place,ministry_designation_name:q.ministry_designation_name,join_date:q.join_date,
+      is_primary_ministry:q.is_primary_ministry,name_prefix:q.name_prefix,parish:r});
+  }));
+  EXT.forEach(e=>{e.ms.sort((x,y)=>(+y.is_primary_ministry)-(+x.is_primary_ministry)||String(y.join_date).localeCompare(String(x.join_date)));
+    e.main=e.ms[0];e.forane=e.main.parish?e.main.parish.forane_name:'';e.ph=phones(e);
+    e.blob=norm([e.name,e.mobile,e.mobile2,e.order,...e.ms.flatMap(m=>[m.parish_name,m.parish_place,m.ministry_designation_name])].join(' '))});
+  EXT.sort((a,b)=>(a.unnamed-b.unnamed)||a.name.localeCompare(b.name));
   $('#n-priests').textContent=PR.length;$('#n-parishes').textContent=PA.length;
   $('#stamp').textContent=PR.length+' priests · '+PA.length+' parishes & stations';
   fill('#p-role',uniq(PR.flatMap(p=>p.ms.map(m=>m.ministry_designation_name))));
@@ -344,7 +363,7 @@ async function load(){
   fill('#r-forane',uniq(PA.map(r=>r.forane_name)));
   fill('#r-cat',uniq(PA.map(r=>r.cat)));
   const sts=['All',...uniq(PR.map(p=>p.status))];
-  $('#p-chips').innerHTML=sts.map(s=>`<button class="chip" type="button" data-status="${s==='All'?'':esc(s)}" aria-pressed="${s==='All'}">${esc(s)}</button>`).join('');
+  $('#p-chips').innerHTML=sts.map(s=>`<button class="chip" type="button" data-status="${s==='All'?'':esc(s)}" aria-pressed="${s==='All'}">${esc(s)}</button>`).join('')+(EXT.length?`<button class="chip" type="button" data-status="__ext" aria-pressed="false">Parish list only (${EXT.length})</button>`:'');
   renderRecent();renderPriests();renderParishes();route();
 }
 
@@ -377,23 +396,23 @@ function renderRecent(){
 
 /* ---------- priests tab ---------- */
 function priestCard(p){
-  const m=p.main,pre=(m&&m.name_prefix)||'Fr.',ord=fullAge(p.date_of_ordination),yr=(DATE.exec(p.date_of_ordination)||[])[1];
+  const m=p.main,pre=p.unnamed?'':(m&&m.name_prefix)||'Fr.',ord=fullAge(p.date_of_ordination),yr=(DATE.exec(p.date_of_ordination)||[])[1];
   const first=p.ph[0];
-  return `<article class="card st-${esc(p.status)}">
-    <button class="card-main" type="button" data-priest="${esc(p.name)}" aria-label="Open profile of ${esc(p.name)}">${photo(p.photo,p.name)}<div class="cb">
-      <div class="cn">${esc(pre)} ${esc(p.name)}</div>
+  return `<article class="card st-${esc(p.stcls||p.status)}">
+    <button class="card-main" type="button" data-priest="${esc(p.ext?p.key:p.name)}" aria-label="Open profile of ${esc(p.name)}">${photo(p.photo,p.name)}<div class="cb">
+      <div class="cn">${esc((pre?pre+' ':'')+p.name)}</div>
       ${p.nickname?`<div class="nick">“${esc(p.nickname)}”</div>`:''}
       <div class="ln">${ico('brief')}<span>${m?`<b>${esc(m.ministry_designation_name)}</b> · ${esc(tidy(m.parish_name))}${m.parish_place?', '+esc(tidy(m.parish_place)):''}`:'No current posting'}</span></div>
-      <div class="ln">${ico('cake')}<span>Birthday ${fmtDM(p.date_of_birth)}</span></div>
-      <div class="ln">${ico('cross')}<span>Ordained ${yr?yr:'—'}${ord!==null?` · ${ord} yrs`:''}</span></div>
-      <div class="row"><span class="badge b-${esc(p.status)}">${esc(p.status)}</span>${p.ms.length>1?`<span class="badge b-role">+${p.ms.length-1} more role${p.ms.length>2?'s':''}</span>`:''}</div>
+      ${p.ext?'':`<div class="ln">${ico('cake')}<span>Birthday ${fmtDM(p.date_of_birth)}</span></div>
+      <div class="ln">${ico('cross')}<span>Ordained ${yr?yr:'—'}${ord!==null?` · ${ord} yrs`:''}</span></div>`}
+      <div class="row"><span class="badge b-${esc(p.stcls||p.status)}">${esc(p.status)}</span>${p.order?`<span class="badge b-gold">${esc(p.order)}</span>`:''}${p.ms.length>1?`<span class="badge b-role">+${p.ms.length-1} more role${p.ms.length>2?'s':''}</span>`:''}</div>
     </div></button>
     <div class="acts">${first?p.ph.map(x=>numChip(x)).join(''):`<span class="act off">${ico('phone')}No number</span>`}</div>
   </article>`;
 }
 function filteredPriests(){
   const q=norm($('#p-q').value),ro=$('#p-role').value,fo=$('#p-forane').value,so=$('#p-sort').value;
-  const L=PR.filter(p=>(!q||p.blob.includes(q))&&(!pStatus||p.status===pStatus)&&(!ro||p.ms.some(m=>m.ministry_designation_name===ro))&&(!fo||p.forane===fo));
+  const base=pStatus==='__ext'?EXT:PR,L=base.filter(p=>(!q||p.blob.includes(q))&&(pStatus==='__ext'||!pStatus||p.status===pStatus)&&(!ro||p.ms.some(m=>m.ministry_designation_name===ro))&&(!fo||p.forane===fo));
   const s=x=>String(x||'');
   const key={name:(a,b)=>a.name.localeCompare(b.name),
     'ord-old':(a,b)=>s(a.date_of_ordination).localeCompare(s(b.date_of_ordination)),
@@ -406,7 +425,9 @@ function renderPriests(reset){
   const L=filteredPriests(),cnt=s=>PR.filter(p=>p.status===s).length;
   $('#p-stats').innerHTML=[['users','Total priests',PR.length],['cross','Active',cnt('Active')],['home','Retired',cnt('Retired')],['church','Parishes',PA.length]]
     .map(([i,k,v])=>`<div class="stat"><div class="ic">${ico(i)}</div><div><b>${v}</b><span>${k}</span></div></div>`).join('');
-  $('#p-count').textContent=`Showing ${Math.min(pShown,L.length)} of ${L.length} priests`;
+  const nt=$('#p-extnote');nt.hidden=!EXT.length||pStatus==='__ext';
+  nt.innerHTML=EXT.length?`<span><b>${EXT.length}</b> priests are assigned to parishes but are not in the priest directory — shown separately.</span><button class="btn" type="button" id="p-extbtn">View list</button>`:'';
+  $('#p-count').textContent=`Showing ${Math.min(pShown,L.length)} of ${L.length} priests${pStatus==='__ext'?' (assigned to parishes, not in priest directory)':''}`;
   $('#p-grid').innerHTML=L.length?L.slice(0,pShown).map(priestCard).join(''):'<div class="empty">No priests match these filters.</div>';
   const more=$('#p-more');more.hidden=L.length<=pShown;more.textContent=`Show more (${L.length-pShown} left)`;
 }
@@ -434,24 +455,24 @@ function pastPriests(r){
 
 /* ---------- priest profile ---------- */
 function priestModal(name){
-  const p=priestByName.get(norm(name));if(!p)return;
-  const pre=(p.main&&p.main.name_prefix)||'Fr.',ord=fullAge(p.date_of_ordination);
-  $('#dlg-body').innerHTML=`<div class="mh st-${esc(p.status)}">${photo(p.photo,p.name)}<div><h2 id="dlg-title">${esc(pre)} ${esc(p.name)}</h2>
-    ${p.nickname?`<div class="nick">“${esc(p.nickname)}”</div>`:''}<div class="row"><span class="badge b-${esc(p.status)}">${esc(p.status)}</span></div></div>
+  const p=name.startsWith('ext:')?extMap.get(name):priestByName.get(norm(name));if(!p)return;
+  const pre=p.unnamed?'':(p.main&&p.main.name_prefix)||'Fr.',ord=fullAge(p.date_of_ordination);
+  $('#dlg-body').innerHTML=`<div class="mh st-${esc(p.stcls||p.status)}">${photo(p.photo,p.name)}<div><h2 id="dlg-title">${esc((pre?pre+' ':'')+p.name)}</h2>
+    ${p.nickname?`<div class="nick">“${esc(p.nickname)}”</div>`:''}<div class="row"><span class="badge b-${esc(p.stcls||p.status)}" style="color:#fff">${esc(p.status)}</span>${p.order?`<span class="badge" style="color:#fff">${esc(p.order)}</span>`:''}</div></div>
     <button class="x" type="button" data-close aria-label="Close">✕</button></div>
   <div class="mb">
-  <h3>At a glance</h3>
+  ${p.ext?'':`  <h3>At a glance</h3>
   <div class="facts">
     <div class="fact"><span>Birthday</span><b>${fmtDM(p.date_of_birth)}</b></div>
     <div class="fact"><span>Ordained</span><b>${fmt(p.date_of_ordination)}</b>${ord!==null?`<small>${ord} years of priesthood</small>`:''}</div>
     <div class="fact"><span>Native parish</span><b>${esc(tidy(p.nativeparish)||'—')}${p.nativeparishplace?', '+esc(tidy(p.nativeparishplace)):''}</b></div>
-  </div>
+  </div>`}
   <h3>Current postings</h3>
   ${p.ms.length?`<ul class="tl">${p.ms.map(m=>`<li class="${+m.is_primary_ministry?'':'sec'}"><b>${esc(m.ministry_designation_name)}</b>${+m.is_primary_ministry?' <span class="badge b-role">Primary</span>':''}<br>
      ${m.parish?`<button class="link" type="button" data-parish="${esc(m.parish.parish_id)}">${esc(m.parish_name)}</button>`:esc(tidy(m.parish_name))}${m.parish_place?', '+esc(tidy(m.parish_place)):''}
      <div class="cs">Since ${fmt(m.join_date)}${span(m.join_date)?' · '+span(m.join_date):''}</div></li>`).join('')}</ul>`:'<div class="cs">No current posting recorded.</div>'}
   <h3>Contact</h3><dl class="kv"><dt>Mobile</dt><dd>${p.ph.map(x=>esc(x.show)).join(' · ')||'—'}</dd></dl>
-  ${prevPostings(p)}</div>`;
+  ${p.ext?'<p class="note">This priest is assigned to a parish in the parish list but is not in the priest directory data, so birthday, ordination details and history are not available.</p>':prevPostings(p)}</div>`;
   openDlg();
 }
 
@@ -495,8 +516,8 @@ function parishModal(id){
   <div class="mb">
   <div class="macts">${ph?numChip(ph,'Office'):''}${r.email?`<a class="act" href="mailto:${esc(tidy(r.email))}">${ico('mail')}Email</a>`:''}${web?`<a class="act" href="${esc(web)}" target="_blank" rel="noopener">${ico('globe')}Website</a>`:''}<a class="act" href="${esc(maps)}" target="_blank" rel="noopener">${ico('map')}Map</a></div>
   <h3>Priests</h3>
-  ${r.priests.length?`<ul class="tl">${r.priests.map(p=>{const known=priestByName.has(norm(p.name)),pp=[phone(p.mobile),phone(p.mobile2)].filter(Boolean);return `<li class="${+p.is_primary_ministry?'':'sec'}">
-    ${known?`<button class="link" type="button" data-priest="${esc(tidy(p.name))}">${esc(p.name_prefix||'Fr.')} ${esc(tidy(p.name))}</button>`:`<b>${esc(p.name_prefix||'Fr.')} ${esc(tidy(p.name))}</b>`}
+  ${r.priests.length?`<ul class="tl">${r.priests.map(p=>{const known=priestByName.has(norm(p.name)),ek=extKeyFor(p,r),ext=!known&&extMap.has(ek),pp=[phone(p.mobile),phone(p.mobile2)].filter(Boolean),dn=tidy(p.name)?(p.name_prefix||'Fr.')+' '+tidy(p.name):'Name not recorded';return `<li class="${+p.is_primary_ministry?'':'sec'}">
+    ${known||ext?`<button class="link" type="button" data-priest="${esc(known?tidy(p.name):ek)}">${esc(dn)}</button>`:`<b>${esc(dn)}</b>`}
     <div class="cs">${esc(p.ministry_designation_name)} · since ${fmt(p.join_date)}${span(p.join_date)?' ('+span(p.join_date)+')':''}</div>
     ${pp.length?`<div class="row">${pp.map(x=>numChip(x)).join('')}</div>`:''}</li>`}).join('')}</ul>`:'<div class="cs">No priest listed.</div>'}
   <h3>Details</h3><dl class="kv">
@@ -534,6 +555,7 @@ $('#p-q').oninput=deb(()=>renderPriests(true));$('#r-q').oninput=deb(()=>renderP
 ['#r-forane','#r-cat','#r-sort'].forEach(s=>$(s).onchange=()=>renderParishes(true));
 $('#p-chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;pStatus=c.dataset.status;
   document.querySelectorAll('#p-chips .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));renderPriests(true)};
+document.addEventListener('click',e=>{if(e.target.id==='p-extbtn')document.querySelector('#p-chips .chip[data-status="__ext"]').click()});
 $('#p-more').onclick=()=>{pShown+=48;renderPriests()};
 $('#r-more').onclick=()=>{rShown+=48;renderParishes()};
 $('#p-reset').onclick=()=>{$('#p-q').value='';['#p-role','#p-forane'].forEach(s=>$(s).value='');$('#p-sort').value='name';pStatus='';
