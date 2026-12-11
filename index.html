@@ -97,6 +97,7 @@ svg.i{width:1.1em;height:1.1em;flex:none;stroke:currentColor;fill:none;stroke-wi
 .rj-slide .cn{font:700 24px/1.15 'Cormorant Garamond',serif}
 .rj-slide .cs{color:rgba(255,255,255,.85)}
 .rj-pill{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 11px}
+.rj-pill.silver{background:#e6e8ee;color:#2b3140}.rj-pill.golden{background:#f3c94a;color:#3b2a00}
 .dots{display:flex;justify-content:center;gap:8px;margin-top:6px;flex-wrap:wrap}
 .dot{width:9px;height:9px;border-radius:999px;border:0;padding:0;background:rgba(255,255,255,.4);transition:all .25s}
 .dot[aria-current=true]{width:24px;background:#fff}
@@ -219,8 +220,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(4
 
 <main class="wrap">
   <section id="panel-priests" role="tabpanel" aria-labelledby="tab-priests">
-    <section class="rj" id="rj" aria-label="Recently joined priests" aria-roledescription="carousel" hidden>
-      <h2><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>Recently joined</h2>
+    <section class="rj" id="rj" aria-label="Recently joined priests and jubilarians" aria-roledescription="carousel" hidden>
+      <h2><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>Recently joined &amp; jubilees</h2>
       <div class="rj-track" id="rj-track" tabindex="0"></div>
       <div class="dots" id="rj-dots" role="tablist" aria-label="Choose slide"></div>
     </section>
@@ -383,15 +384,19 @@ async function load(){
 /* ---------- recently joined (dot carousel) ---------- */
 let rjTimer=null;
 function renderRecent(){
-  const today=new Date().toISOString().slice(0,10);
-  const L=PR.filter(p=>p.status==='Active'&&p.main&&p.main.join_date&&p.main.join_date<=today)
-    .sort((a,b)=>String(b.main.join_date).localeCompare(String(a.main.join_date))).slice(0,10);
+  const now=new Date(),today=now.toISOString().slice(0,10),yr=now.getFullYear();
+  const cutoff=new Date(now.getTime()-60*864e5).toISOString().slice(0,10);   // joined in the last 2 months
+  const rec=PR.filter(p=>p.status==='Active'&&p.main&&p.main.join_date&&p.main.join_date<=today&&p.main.join_date>=cutoff)
+    .sort((a,b)=>String(b.main.join_date).localeCompare(String(a.main.join_date))).map(p=>({p,kind:'join'}));
+  const oy=p=>+((DATE.exec(p.date_of_ordination||'')||[])[1]||0);
+  const jub=k=>PR.filter(p=>!p.ext&&p.status!=='Demised'&&p.main&&oy(p)===yr-k).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>({p,kind:k===50?'golden':'silver',k}));
+  const L=[...rec,...jub(50),...jub(25)];
   $('#rj').hidden=!L.length;if(!L.length)return;
   const tr=$('#rj-track'),dots=$('#rj-dots');
-  tr.innerHTML=L.map((p,i)=>{const m=p.main;return `<button class="rj-slide" type="button" data-priest="${esc(p.name)}" role="group" aria-roledescription="slide" aria-label="${i+1} of ${L.length}">${photo(p.photo,p.name)}<div class="cb">
+  tr.innerHTML=L.map(({p,kind,k},i)=>{const m=p.main;const pill=kind==='join'?`<span class="rj-pill">Joined ${fmt(m.join_date)}</span>`:`<span class="rj-pill ${kind}">${kind==='golden'?'Golden':'Silver'} Jubilee · ${k} years of priesthood (${oy(p)})</span>`;return `<button class="rj-slide" type="button" data-priest="${esc(p.name)}" role="group" aria-roledescription="slide" aria-label="${i+1} of ${L.length}">${photo(p.photo,p.name)}<div class="cb">
     <div class="cn">${esc(m.name_prefix||'Fr.')} ${esc(p.name)}</div>
     <div class="cs">${esc(m.ministry_designation_name)} · ${esc(tidy(m.parish_name))}${m.parish_place?', '+esc(tidy(m.parish_place)):''}</div>
-    <span class="rj-pill">Joined ${fmt(m.join_date)}</span></div></button>`}).join('');
+    ${pill}</div></button>`}).join('');
   dots.innerHTML=L.map((_,i)=>`<button class="dot" type="button" role="tab" aria-label="Go to slide ${i+1}" aria-current="${i===0}" data-i="${i}"></button>`).join('');
   const go=i=>{i=(i+L.length)%L.length;tr.scrollTo({left:i*tr.clientWidth,behavior:'smooth'})};
   const cur=()=>Math.round(tr.scrollLeft/tr.clientWidth);
