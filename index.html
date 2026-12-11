@@ -132,8 +132,13 @@ svg.i{width:1.1em;height:1.1em;flex:none;stroke:currentColor;fill:none;stroke-wi
 .pl li:first-child{border-top:0}
 .pl .who{min-width:0;overflow-wrap:anywhere}
 .mini{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--brand);color:var(--brand-ink);flex:none;text-decoration:none}
-.more{display:block;margin:6px auto 40px;padding:11px 26px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-weight:600}
-.more:hover{border-color:var(--brand);color:var(--brand)}
+.pager{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 44px}
+.pager[hidden]{display:none}
+.pg{min-width:40px;height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:600;color:var(--ink)}
+.pg:hover:not(:disabled){border-color:var(--brand);color:var(--brand)}
+.pg[aria-current=page]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.pg:disabled{opacity:.4;cursor:default}
+.pgi{color:var(--muted);padding:0 4px}
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:60px 0}
 
 /* ---------- dialog ---------- */
@@ -235,7 +240,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(4
     <div class="chips" id="p-chips" role="group" aria-label="Status"></div>
     <div class="meta"><span id="p-count"></span><button class="btn" id="p-reset" type="button">Reset filters</button></div>
     <div class="grid" id="p-grid"><div class="empty">Loading directory…</div></div>
-    <button class="more" id="p-more" type="button" hidden></button>
+    <nav class="pager" id="p-pager" aria-label="Priests pages" hidden></nav>
   </section>
 
   <section id="panel-parishes" role="tabpanel" aria-labelledby="tab-parishes" hidden>
@@ -252,11 +257,11 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(4
     </div>
     <div class="meta"><span id="r-count"></span><button class="btn" id="r-reset" type="button">Reset filters</button></div>
     <div class="grid" id="r-grid"><div class="empty">Loading directory…</div></div>
-    <button class="more" id="r-more" type="button" hidden></button>
+    <nav class="pager" id="r-pager" aria-label="Parishes pages" hidden></nav>
   </section>
 </main>
 
-<footer class="wrap">Data refreshed daily from the Archdiocese parish system · <span id="stamp"></span> · Page version 11 Dec 2026 (c)</footer>
+<footer class="wrap">Data refreshed daily from the Archdiocese parish system · <span id="stamp"></span> · Page version 11 Dec 2026 (d)</footer>
 
 <dialog id="dlg" aria-labelledby="dlg-title"><div id="dlg-body"></div></dialog>
 
@@ -307,7 +312,15 @@ const numChip=(ph,prefix)=>`<span class="act num">${ico('phone')}${prefix?esc(pr
 const telLink=raw=>{const ph=phone(raw);return ph?esc(ph.show):''};
 
 let EXT=[],extMap=new Map(),PR=[],PA=[],parishByKey=new Map(),priestByName=new Map(),HIST={};
-let pStatus='',pShown=48,rShown=48;
+let pStatus='',pPage=1,rPage=1;const PAGE=24;
+function pagerHTML(page,total){
+  const n=Math.ceil(total/PAGE);if(n<=1)return '';
+  const set=new Set([1,n,page-1,page,page+1]);if(page<=3){set.add(2);set.add(3)}if(page>=n-2){set.add(n-1);set.add(n-2)}
+  const pages=[...set].filter(x=>x>=1&&x<=n).sort((a,b)=>a-b);let out=`<button class="pg" type="button" data-page="${page-1}" ${page===1?'disabled':''} aria-label="Previous page">‹ Prev</button>`,last=0;
+  pages.forEach(x=>{if(x-last>1)out+='<span class="pgi">…</span>';out+=`<button class="pg" type="button" data-page="${x}" ${x===page?'aria-current="page"':''} aria-label="Page ${x}">${x}</button>`;last=x});
+  return out+`<button class="pg" type="button" data-page="${page+1}" ${page===n?'disabled':''} aria-label="Next page">Next ›</button>`;
+}
+function setPager(id,page,total){const el=$(id);const h=pagerHTML(page,total);el.innerHTML=h;el.hidden=!h}
 const pkey=m=>[...norm((m.parish_name||'')+(m.parish_place||''))].sort().join('');
 const extKeyFor=(q,r)=>{const nm=tidy(q.name);return nm?'ext:'+(q.arch_priest_id||norm(nm)):'ext:blank:'+r.parish_id+'-'+norm((q.ministry_designation_name||'')+(q.join_date||''))};
 const ORDER=/\b(OFM(?:\s*Conv\.?|\s*Cap\.?)?|[A-Z]{2,6})\b/;
@@ -421,15 +434,16 @@ function filteredPriests(){
   return L.sort(key);
 }
 function renderPriests(reset){
-  if(reset)pShown=48;
+  if(reset)pPage=1;
   const L=filteredPriests(),cnt=s=>PR.filter(p=>p.status===s).length;
   $('#p-stats').innerHTML=[['users','Total priests',PR.length],['cross','Active',cnt('Active')],['home','Retired',cnt('Retired')],['church','Parishes',PA.length]]
     .map(([i,k,v])=>`<div class="stat"><div class="ic">${ico(i)}</div><div><b>${v}</b><span>${k}</span></div></div>`).join('');
   const nt=$('#p-extnote');nt.hidden=!EXT.length||pStatus==='__ext';
   nt.innerHTML=EXT.length?`<span><b>${EXT.length}</b> priests are assigned to parishes but are not in the priest directory — shown separately.</span><button class="btn" type="button" id="p-extbtn">View list</button>`:'';
-  $('#p-count').textContent=`Showing ${Math.min(pShown,L.length)} of ${L.length} priests${pStatus==='__ext'?' (assigned to parishes, not in priest directory)':''}`;
-  $('#p-grid').innerHTML=L.length?L.slice(0,pShown).map(priestCard).join(''):'<div class="empty">No priests match these filters.</div>';
-  const more=$('#p-more');more.hidden=L.length<=pShown;more.textContent=`Show more (${L.length-pShown} left)`;
+  pPage=Math.min(Math.max(1,pPage),Math.max(1,Math.ceil(L.length/PAGE)));const a=(pPage-1)*PAGE;
+  $('#p-count').textContent=L.length?`Showing ${a+1}–${Math.min(a+PAGE,L.length)} of ${L.length} priests${pStatus==='__ext'?' (assigned to parishes, not in priest directory)':''}`:'No priests found';
+  $('#p-grid').innerHTML=L.length?L.slice(a,a+PAGE).map(priestCard).join(''):'<div class="empty">No priests match these filters.</div>';
+  setPager('#p-pager',pPage,L.length);
 }
 
 /* ---------- history ---------- */
@@ -497,14 +511,15 @@ function parishCard(r){
   </article>`;
 }
 function renderParishes(reset){
-  if(reset)rShown=48;
+  if(reset)rPage=1;
   const L=filteredParishes();
   const parishes=PA.filter(r=>/^parish/i.test(r.cat)).length;
   $('#r-stats').innerHTML=[['church','Total',PA.length],['home','Parishes',parishes],['map','Foranes',uniq(PA.map(r=>r.forane_name).filter(x=>x!=='—')).length],['users','Without priest',PA.filter(r=>!r.priests.length).length]]
     .map(([i,k,v])=>`<div class="stat"><div class="ic">${ico(i)}</div><div><b>${v}</b><span>${k}</span></div></div>`).join('');
-  $('#r-count').textContent=`Showing ${Math.min(rShown,L.length)} of ${L.length}`;
-  $('#r-grid').innerHTML=L.length?L.slice(0,rShown).map(parishCard).join(''):'<div class="empty">No parishes match these filters.</div>';
-  const more=$('#r-more');more.hidden=L.length<=rShown;more.textContent=`Show more (${L.length-rShown} left)`;
+  rPage=Math.min(Math.max(1,rPage),Math.max(1,Math.ceil(L.length/PAGE)));const a=(rPage-1)*PAGE;
+  $('#r-count').textContent=L.length?`Showing ${a+1}–${Math.min(a+PAGE,L.length)} of ${L.length}`:'No parishes found';
+  $('#r-grid').innerHTML=L.length?L.slice(a,a+PAGE).map(parishCard).join(''):'<div class="empty">No parishes match these filters.</div>';
+  setPager('#r-pager',rPage,L.length);
 }
 function parishModal(id){
   const r=PA.find(x=>x.parish_id===id);if(!r)return;
@@ -556,8 +571,8 @@ $('#p-q').oninput=deb(()=>renderPriests(true));$('#r-q').oninput=deb(()=>renderP
 $('#p-chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;pStatus=c.dataset.status;
   document.querySelectorAll('#p-chips .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));renderPriests(true)};
 document.addEventListener('click',e=>{if(e.target.id==='p-extbtn')document.querySelector('#p-chips .chip[data-status="__ext"]').click()});
-$('#p-more').onclick=()=>{pShown+=48;renderPriests()};
-$('#r-more').onclick=()=>{rShown+=48;renderParishes()};
+$('#p-pager').onclick=e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;pPage=+b.dataset.page;renderPriests();$('#p-count').scrollIntoView({behavior:'smooth',block:'start'})};
+$('#r-pager').onclick=e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;rPage=+b.dataset.page;renderParishes();$('#r-count').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#p-reset').onclick=()=>{$('#p-q').value='';['#p-role','#p-forane'].forEach(s=>$(s).value='');$('#p-sort').value='name';pStatus='';
   document.querySelectorAll('#p-chips .chip').forEach((x,i)=>x.setAttribute('aria-pressed',i===0));renderPriests(true)};
 $('#r-reset').onclick=()=>{$('#r-q').value='';['#r-forane','#r-cat'].forEach(s=>$(s).value='');$('#r-sort').value='name';renderParishes(true)};
