@@ -553,15 +553,48 @@ function renderParishes(reset){
 
 /* ---------- vocations: priests grouped by home (native) parish ---------- */
 let NAT=[];
+/* The same parish is often typed differently ("Thottakad / Thottackad", "St. Joseph's / St. Joseph", "Lourdes / Lourde"),
+   so parishes are merged when BOTH the name and the place are almost identical. */
+const lev=(a,b)=>{if(a===b)return 0;let p=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c.push(Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1])));p=c}return p[b.length]};
+const sim=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1);
+const nameKey=n=>n.toLowerCase().replace(/[’'`]/g,'').replace(/\b(church|forane|f)\b\.?/g,'').replace(/\bsaint\b|\bst\b\.?/g,'').replace(/[^a-z0-9]/g,'').replace(/s$/,'');
+const placeKey=p=>p.split(/\s*[-–,\/]\s*/).pop().toLowerCase().replace(/[^a-z0-9]/g,'');
+/* one consistent heading style for every home parish: "St. George’s Forane Church", "Assumption Church" … */
+const titleCase=x=>x===x.toUpperCase()?x.toLowerCase().replace(/(^|[\s.(-])([a-z])/g,(m,a,b)=>a+b.toUpperCase()):x;
+function parishTitle(n){
+  let t=titleCase(tidy(n)).replace(/[’'`]/g,'’').replace(/\bSt\.?(?=[A-Za-z])/g,'St. ').replace(/\bSt\b(?!\.)/g,'St.').replace(/\s+/g,' ')
+    .replace(/\bF\.?$/,'Forane').replace(/\bForane\b(?!\s*Church)/,'Forane').replace(/\(New\)/i,'').trim();
+  return /(church|basilica|centre|center|chapel|cathedral|shrine)$/i.test(t)?t:t+' Church';
+}
 function buildNative(){
   const m=new Map();
-  PR.forEach(p=>{const n=tidy(p.nativeparish);if(!n)return;const pl=tidy(p.nativeparishplace);
-    /* "Kalloorkadu- Champakulam" and "Champakulam" are the same parish: group on the last part of the place */
-    const base=pl.split(/\s*[-–,\/]\s*/).pop(),k=norm(n+base);
-    let g=m.get(k);if(!g){g={key:k,name:n,place:pl,pls:new Map(),list:[],c:{Active:0,Retired:0,Demised:0}};m.set(k,g)}
-    g.pls.set(pl,(g.pls.get(pl)||0)+1);g.list.push(p);g.c[p.status]=(g.c[p.status]||0)+1});
-  NAT=[...m.values()];NAT.forEach(g=>{g.place=[...g.pls].sort((a,b)=>b[1]-a[1]||a[0].length-b[0].length)[0][0]});NAT.forEach(g=>{g.list.sort((a,b)=>a.name.localeCompare(b.name));g.blob=norm(g.name+g.place+g.list.map(p=>p.name).join(' '))});
-  NAT.byKey=m;
+  const SAINT=/^(st\b|st\.|holy|sacred|mar\b|marth|our lady)/i;
+  PR.forEach(p=>{let n=tidy(p.nativeparish),pl=tidy(p.nativeparishplace);if(!n)return;
+    if(SAINT.test(pl)&&!SAINT.test(n))[n,pl]=[pl,n];        // parish and place typed the wrong way round
+    const nk=nameKey(n),pk=placeKey(pl),k=nk+'|'+pk;
+    let g=m.get(k);if(!g){g={key:k,nk,pk,vars:new Map(),pls:new Map(),names:new Map(),list:[]};m.set(k,g)}
+    g.names.set(n,(g.names.get(n)||0)+1);g.pls.set(pl,(g.pls.get(pl)||0)+1);g.list.push(p)});
+  const gs=[...m.values()],par=gs.map((_,i)=>i),f=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x};
+  for(let i=0;i<gs.length;i++)for(let j=i+1;j<gs.length;j++){
+    const ps=sim(gs[i].pk,gs[j].pk),ns=sim(gs[i].nk,gs[j].nk);
+    const anag=[...gs[i].nk].sort().join('')===[...gs[j].nk].sort().join('');   // typed letters swapped: Goerge/George
+    if((ps>=.85&&(ns>=.8||anag))||(ps>=.78&&ns>=.95))par[f(i)]=f(j)}
+  const out=new Map();
+  gs.forEach((g,i)=>{const r=f(i);let o=out.get(r);if(!o){o={names:new Map(),pls:new Map(),list:[],c:{Active:0,Retired:0,Demised:0}};out.set(r,o)}
+    g.names.forEach((v,k)=>o.names.set(k,(o.names.get(k)||0)+v));g.pls.forEach((v,k)=>o.pls.set(k,(o.pls.get(k)||0)+v));o.list.push(...g.list)});
+  const top=mp=>[...mp].sort((a,b)=>b[1]-a[1]||a[0].length-b[0].length)[0][0];
+  NAT=[...out.values()].map(o=>{o.name=top(o.names);o.place=top(o.pls);o.nk=nameKey(o.name);o.pk=placeKey(o.place);o.list.forEach(p=>o.c[p.status]=(o.c[p.status]||0)+1);return o});
+  /* use the spelling from the parish directory (parishes.json) when this home parish is listed there */
+  NAT.forEach(g=>{let best=null,bs=0;PA.forEach(r=>{const a=sim(placeKey(tidy(r.parish_place)),g.pk),b=sim(nameKey(tidy(r.parish_name)),g.nk);
+      if(a>=.85&&b>=.8&&a+b>bs){bs=a+b;best=r}});
+    if(best){g.pid=best.parish_id;g.name=tidy(best.parish_name);g.place=tidy(best.parish_place)}});
+  NAT.forEach(g=>{g.name=parishTitle(g.name);g.place=titleCase(g.place)});
+  const same=new Map();NAT.forEach(g=>{const k=norm(g.name+g.place),o=same.get(k);
+    if(!o)same.set(k,g);else{o.list.push(...g.list);Object.keys(g.c).forEach(x=>o.c[x]=(o.c[x]||0)+g.c[x]);g.names.forEach((v,x)=>o.names.set(x,v));g.pls.forEach((v,x)=>o.pls.set(x,v));o.pid=o.pid||g.pid}});
+  NAT=[...same.values()];
+  NAT.forEach((g,i)=>{g.key='n'+i;g.list.sort((a,b)=>a.name.localeCompare(b.name));g.blob=norm([...g.names.keys(),...g.pls.keys(),...g.list.map(p=>p.name)].join(' '))});
+  NAT.byKey=new Map(NAT.map(g=>[g.key,g]));
 }
 function filteredNative(){
   const q=norm($('#v-q').value),min=+$('#v-min').value,so=$('#v-sort').value;
@@ -596,7 +629,7 @@ function nativeModal(key){
   $('#dlg-body').innerHTML=`<div class="mh"><div class="vc-w"><div class="vc">${g.list.length}</div></div><div><h2 id="dlg-title">${esc(g.name)}</h2>
     <div class="cs">${esc(g.place)} · home parish of ${g.list.length} ${g.list.length===1?'priest':'priests'}</div></div>
     <button class="x" type="button" data-close aria-label="Close">✕</button></div>
-  <div class="mb"><ul class="vlist">${g.list.map(p=>{const m=p.main,pre=(m&&m.name_prefix)||'Fr.';return `<li>
+  <div class="mb">${g.pid?`<div class="macts"><button class="act" type="button" data-parish="${esc(g.pid)}">${ico('church')}View parish</button></div>`:''}<ul class="vlist">${g.list.map(p=>{const m=p.main,pre=(m&&m.name_prefix)||'Fr.';return `<li>
     <button class="link" type="button" data-priest="${esc(p.uid)}">${esc(pre+' '+p.name)}</button> <span class="badge b-${esc(p.stcls||p.status)}" style="color:#fff">${esc(p.status)}</span>
     <div class="cs">${m?`${esc(m.ministry_designation_name)} · ${esc(tidy(m.parish_name))}${m.parish_place?', '+esc(tidy(m.parish_place)):''}`:'No current posting'}${(DATE.exec(p.date_of_ordination||'')||[])[1]?` · Ordained ${(DATE.exec(p.date_of_ordination))[1]}`:''}</div></li>`}).join('')}</ul></div>`;
   openDlg();
