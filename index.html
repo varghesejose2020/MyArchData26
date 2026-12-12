@@ -555,10 +555,12 @@ function renderParishes(reset){
 let NAT=[];
 function buildNative(){
   const m=new Map();
-  PR.forEach(p=>{const n=tidy(p.nativeparish);if(!n)return;const pl=tidy(p.nativeparishplace),k=norm(n+pl);
-    let g=m.get(k);if(!g){g={key:k,name:n,place:pl,list:[],c:{Active:0,Retired:0,Demised:0}};m.set(k,g)}
-    g.list.push(p);g.c[p.status]=(g.c[p.status]||0)+1});
-  NAT=[...m.values()];NAT.forEach(g=>{g.list.sort((a,b)=>a.name.localeCompare(b.name));g.blob=norm(g.name+g.place+g.list.map(p=>p.name).join(' '))});
+  PR.forEach(p=>{const n=tidy(p.nativeparish);if(!n)return;const pl=tidy(p.nativeparishplace);
+    /* "Kalloorkadu- Champakulam" and "Champakulam" are the same parish: group on the last part of the place */
+    const base=pl.split(/\s*[-–,\/]\s*/).pop(),k=norm(n+base);
+    let g=m.get(k);if(!g){g={key:k,name:n,place:pl,pls:new Map(),list:[],c:{Active:0,Retired:0,Demised:0}};m.set(k,g)}
+    g.pls.set(pl,(g.pls.get(pl)||0)+1);g.list.push(p);g.c[p.status]=(g.c[p.status]||0)+1});
+  NAT=[...m.values()];NAT.forEach(g=>{g.place=[...g.pls].sort((a,b)=>b[1]-a[1]||a[0].length-b[0].length)[0][0]});NAT.forEach(g=>{g.list.sort((a,b)=>a.name.localeCompare(b.name));g.blob=norm(g.name+g.place+g.list.map(p=>p.name).join(' '))});
   NAT.byKey=m;
 }
 function filteredNative(){
