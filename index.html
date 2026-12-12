@@ -132,6 +132,13 @@ svg.i{width:1.1em;height:1.1em;flex:none;stroke:currentColor;fill:none;stroke-wi
 .pl li:first-child{border-top:0}
 .pl .who{min-width:0;overflow-wrap:anywhere}
 .mini{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--brand);color:var(--brand-ink);flex:none;text-decoration:none}
+.vc{flex:0 0 auto;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:var(--brand-ink);font:700 28px 'Cormorant Garamond',serif;box-shadow:0 6px 14px var(--ring)}
+.vc small{display:block;font:600 9px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.85;margin-top:-6px}
+.vc-w{display:grid;place-items:center}
+.vnames{margin:8px 0 0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.vlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.vlist li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
+.vlist .link{font-weight:700}
 .pager{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 44px}
 .pager[hidden]{display:none}
 .pg{min-width:40px;height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:600;color:var(--ink)}
@@ -174,7 +181,7 @@ dialog::backdrop{background:rgba(15,9,7,.6);backdrop-filter:blur(3px)}
 .extnote[hidden]{display:none}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(40px + env(safe-area-inset-bottom))}
 @media (max-width:700px){.tools{grid-template-columns:1fr 1fr}.field{grid-column:1/-1}}
-@media (max-width:520px){.tab{flex:1;justify-content:center;padding:9px 10px}.hero p{letter-spacing:.08em}.kv{grid-template-columns:96px 1fr}.rj-slide .ph,.rj-slide .ini{width:70px;height:70px}.mh .ph,.mh .ini{width:72px;height:72px}.grid{grid-template-columns:1fr}}
+@media (max-width:520px){.tab{flex:1 1 0;min-width:0;justify-content:center;padding:9px 6px;gap:5px;font-size:13px}.tab>svg{display:none}.tab .n{padding:1px 6px;font-size:11px}.hero p{letter-spacing:.08em}.kv{grid-template-columns:96px 1fr}.rj-slide .ph,.rj-slide .ini{width:70px;height:70px}.mh .ph,.mh .ini{width:72px;height:72px}.grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -214,6 +221,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(4
   <div class="wrap tabs" role="tablist">
     <button class="tab" role="tab" id="tab-priests" aria-controls="panel-priests" aria-selected="true" data-tab="priests"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Priests <span class="n" id="n-priests">…</span></button>
     <button class="tab" role="tab" id="tab-parishes" aria-controls="panel-parishes" aria-selected="false" data-tab="parishes"><svg class="i" aria-hidden="true"><use href="#i-church"/></svg>Parishes <span class="n" id="n-parishes">…</span></button>
+    <button class="tab" role="tab" id="tab-native" aria-controls="panel-native" aria-selected="false" data-tab="native"><svg class="i" aria-hidden="true"><use href="#i-cross"/></svg>Vocations <span class="n" id="n-native">…</span></button>
   </div>
 </nav>
 
@@ -258,6 +266,17 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(4
     <div class="meta"><span id="r-count"></span><button class="btn" id="r-reset" type="button">Reset filters</button></div>
     <div class="grid" id="r-grid"><div class="empty">Loading directory…</div></div>
     <nav class="pager" id="r-pager" aria-label="Parishes pages" hidden></nav>
+  </section>
+<section id="panel-native" role="tabpanel" aria-labelledby="tab-native" hidden>
+    <div class="stats" id="v-stats"></div>
+    <div class="tools">
+      <div class="field"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="v-q" type="search" placeholder="Search home parish, place or priest name…" aria-label="Search home parishes"></div>
+      <select id="v-min" aria-label="Minimum priests"><option value="1">All parishes</option><option value="2">2 or more priests</option><option value="3">3 or more priests</option><option value="5">5 or more priests</option><option value="10">10 or more priests</option></select>
+      <select id="v-sort" aria-label="Sort"><option value="count">Sort: Most priests</option><option value="name">Parish A–Z</option><option value="active">Most active priests</option></select>
+    </div>
+    <div class="meta"><span id="v-count"></span><button class="btn" id="v-reset" type="button">Reset filters</button></div>
+    <div class="grid" id="v-grid"><div class="empty">Loading…</div></div>
+    <nav class="pager" id="v-pager" aria-label="Vocations pages" hidden></nav>
   </section>
 </main>
 
@@ -312,7 +331,7 @@ const numChip=(ph,prefix)=>`<span class="act num">${ico('phone')}${prefix?esc(pr
 const telLink=raw=>{const ph=phone(raw);return ph?esc(ph.show):''};
 
 let EXT=[],extMap=new Map(),PR=[],PA=[],parishByKey=new Map(),priestByName=new Map(),priestByUid=new Map(),priestByHK=new Map(),HIST={};
-let pStatus='',pPage=1,rPage=1;const PAGE=24;
+let pStatus='',pPage=1,rPage=1,vPage=1;const PAGE=24;
 function pagerHTML(page,total){
   const n=Math.ceil(total/PAGE);if(n<=1)return '';
   const set=new Set([1,n,page-1,page,page+1]);if(page<=3){set.add(2);set.add(3)}if(page>=n-2){set.add(n-1);set.add(n-2)}
@@ -377,7 +396,8 @@ async function load(){
     e.main=e.ms[0];e.forane=e.main.parish?e.main.parish.forane_name:'';e.ph=phones(e);
     e.blob=norm([e.name,e.mobile,e.mobile2,e.order,...e.ms.flatMap(m=>[m.parish_name,m.parish_place,m.ministry_designation_name])].join(' '))});
   EXT.sort((a,b)=>(a.unnamed-b.unnamed)||a.name.localeCompare(b.name));
-  $('#n-priests').textContent=PR.length;$('#n-parishes').textContent=PA.length;
+  buildNative();renderNative();
+  $('#n-priests').textContent=PR.length;$('#n-parishes').textContent=PA.length;$('#n-native').textContent=NAT.length;
   $('#stamp').textContent=PR.length+' priests · '+PA.length+' parishes & stations';
   fill('#p-role',uniq(PR.flatMap(p=>p.ms.map(m=>m.ministry_designation_name))));
   fill('#p-forane',uniq(PR.map(p=>p.forane)));
@@ -530,6 +550,55 @@ function renderParishes(reset){
   $('#r-grid').innerHTML=L.length?L.slice(a,a+PAGE).map(parishCard).join(''):'<div class="empty">No parishes match these filters.</div>';
   setPager('#r-pager',rPage,L.length);
 }
+
+/* ---------- vocations: priests grouped by home (native) parish ---------- */
+let NAT=[];
+function buildNative(){
+  const m=new Map();
+  PR.forEach(p=>{const n=tidy(p.nativeparish);if(!n)return;const pl=tidy(p.nativeparishplace),k=norm(n+pl);
+    let g=m.get(k);if(!g){g={key:k,name:n,place:pl,list:[],c:{Active:0,Retired:0,Demised:0}};m.set(k,g)}
+    g.list.push(p);g.c[p.status]=(g.c[p.status]||0)+1});
+  NAT=[...m.values()];NAT.forEach(g=>{g.list.sort((a,b)=>a.name.localeCompare(b.name));g.blob=norm(g.name+g.place+g.list.map(p=>p.name).join(' '))});
+  NAT.byKey=m;
+}
+function filteredNative(){
+  const q=norm($('#v-q').value),min=+$('#v-min').value,so=$('#v-sort').value;
+  const L=NAT.filter(g=>g.list.length>=min&&(!q||g.blob.includes(q)));
+  const f={count:(a,b)=>b.list.length-a.list.length||a.name.localeCompare(b.name),name:(a,b)=>a.name.localeCompare(b.name),
+    active:(a,b)=>b.c.Active-a.c.Active||b.list.length-a.list.length||a.name.localeCompare(b.name)}[so];
+  return L.sort(f);
+}
+function nativeCard(g){
+  const parts=[['Active','active'],['Retired','retired'],['Demised','demised']].filter(([k])=>g.c[k]).map(([k,l])=>`${g.c[k]} ${l}`).join(' · ');
+  const names=g.list.slice(0,4).map(p=>esc(p.name)).join(', ')+(g.list.length>4?` +${g.list.length-4} more`:'');
+  return `<article class="card"><button class="card-main" type="button" data-native="${esc(g.key)}" aria-label="Open priests from ${esc(g.name)}">
+    <div class="vc-w"><div class="vc">${g.list.length}</div></div><div class="cb">
+    <div class="cn">${esc(g.name)}</div>
+    <div class="ln">${ico('pin')}<span>${esc(g.place||'—')}</span></div>
+    <div class="cs">${g.list.length===1?'1 priest':g.list.length+' priests'} · ${parts}</div>
+    <div class="vnames">${names}</div></div></button></article>`;
+}
+function renderNative(reset){
+  if(reset)vPage=1;
+  const L=filteredNative(),total=PR.filter(p=>tidy(p.nativeparish)).length;
+  const multi=NAT.filter(g=>g.list.length>=2).length,top=NAT.slice().sort((a,b)=>b.list.length-a.list.length)[0];
+  $('#v-stats').innerHTML=[['church','Home parishes',NAT.length],['users','Priests counted',total],['cross','With 2+ priests',multi],['star','Highest',top?top.list.length:0]]
+    .map(([i,k,v])=>`<div class="stat"><div class="ic">${ico(i)}</div><div><b>${v}</b><span>${k}</span></div></div>`).join('');
+  vPage=Math.min(Math.max(1,vPage),Math.max(1,Math.ceil(L.length/PAGE)));const a=(vPage-1)*PAGE;
+  $('#v-count').textContent=L.length?`Showing ${a+1}–${Math.min(a+PAGE,L.length)} of ${L.length} parishes`:'No parishes found';
+  $('#v-grid').innerHTML=L.length?L.slice(a,a+PAGE).map(nativeCard).join(''):'<div class="empty">No home parishes match these filters.</div>';
+  setPager('#v-pager',vPage,L.length);
+}
+function nativeModal(key){
+  const g=NAT.byKey.get(key);if(!g)return;
+  $('#dlg-body').innerHTML=`<div class="mh"><div class="vc-w"><div class="vc">${g.list.length}</div></div><div><h2 id="dlg-title">${esc(g.name)}</h2>
+    <div class="cs">${esc(g.place)} · home parish of ${g.list.length} ${g.list.length===1?'priest':'priests'}</div></div>
+    <button class="x" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="mb"><ul class="vlist">${g.list.map(p=>{const m=p.main,pre=(m&&m.name_prefix)||'Fr.';return `<li>
+    <button class="link" type="button" data-priest="${esc(p.uid)}">${esc(pre+' '+p.name)}</button> <span class="badge b-${esc(p.stcls||p.status)}" style="color:#fff">${esc(p.status)}</span>
+    <div class="cs">${m?`${esc(m.ministry_designation_name)} · ${esc(tidy(m.parish_name))}${m.parish_place?', '+esc(tidy(m.parish_place)):''}`:'No current posting'}${(DATE.exec(p.date_of_ordination||'')||[])[1]?` · Ordained ${(DATE.exec(p.date_of_ordination))[1]}`:''}</div></li>`}).join('')}</ul></div>`;
+  openDlg();
+}
 function parishModal(id){
   const r=PA.find(x=>x.parish_id===id);if(!r)return;
   const web=r.domain_name?`https://${tidy(r.domain_name).replace(/^https?:\/\//,'')}`:'',ph=phone(r.phone);
@@ -560,18 +629,18 @@ function openDlg(){if(!dlg.open)dlg.showModal();dlg.querySelector('.mb')?.scroll
 dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close()});
 document.addEventListener('click',e=>{
   if(e.target.closest('a[href]'))return;                 // real links (call, WhatsApp, email) must work normally
-  const pr=e.target.closest('[data-priest]'),pa=e.target.closest('[data-parish]');
-  if(pr)priestModal(pr.dataset.priest);else if(pa)parishModal(pa.dataset.parish);
+  const pr=e.target.closest('[data-priest]'),pa=e.target.closest('[data-parish]'),nv=e.target.closest('[data-native]');
+  if(pr)priestModal(pr.dataset.priest);else if(pa)parishModal(pa.dataset.parish);else if(nv)nativeModal(nv.dataset.native);
 });
 function showTab(t,push){
-  ['priests','parishes'].forEach(k=>{$('#panel-'+k).hidden=k!==t;$('#tab-'+k).setAttribute('aria-selected',k===t)});
+  ['priests','parishes','native'].forEach(k=>{$('#panel-'+k).hidden=k!==t;$('#tab-'+k).setAttribute('aria-selected',k===t)});
   if(push)history.replaceState(null,'','#'+t);
 }
 document.querySelectorAll('.tab').forEach(b=>{
   b.onclick=()=>showTab(b.dataset.tab,true);
-  b.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const o=b.dataset.tab==='priests'?'parishes':'priests';showTab(o,true);$('#tab-'+o).focus()}};
+  b.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const order=['priests','parishes','native'],i=order.indexOf(b.dataset.tab),o=order[(i+(e.key==='ArrowRight'?1:2))%3];showTab(o,true);$('#tab-'+o).focus()}};
 });
-function route(){showTab(location.hash.slice(1)==='parishes'?'parishes':'priests')}
+function route(){const h=location.hash.slice(1);showTab(['parishes','native'].includes(h)?h:'priests')}
 addEventListener('hashchange',route);
 let tm;const deb=f=>()=>{clearTimeout(tm);tm=setTimeout(f,150)};
 $('#p-q').oninput=deb(()=>renderPriests(true));$('#r-q').oninput=deb(()=>renderParishes(true));
@@ -582,6 +651,9 @@ $('#p-chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;pStatus
 document.addEventListener('click',e=>{if(e.target.id==='p-extbtn')document.querySelector('#p-chips .chip[data-status="__ext"]').click()});
 $('#p-pager').onclick=e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;pPage=+b.dataset.page;renderPriests();$('#p-count').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#r-pager').onclick=e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;rPage=+b.dataset.page;renderParishes();$('#r-count').scrollIntoView({behavior:'smooth',block:'start'})};
+$('#v-q').oninput=deb(()=>renderNative(true));['#v-min','#v-sort'].forEach(s=>$(s).onchange=()=>renderNative(true));
+$('#v-pager').onclick=e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;vPage=+b.dataset.page;renderNative();$('#v-count').scrollIntoView({behavior:'smooth',block:'start'})};
+$('#v-reset').onclick=()=>{$('#v-q').value='';$('#v-min').value='1';$('#v-sort').value='count';renderNative(true)};
 $('#p-reset').onclick=()=>{$('#p-q').value='';['#p-role','#p-forane'].forEach(s=>$(s).value='');$('#p-sort').value='name';pStatus='';
   document.querySelectorAll('#p-chips .chip').forEach((x,i)=>x.setAttribute('aria-pressed',i===0));renderPriests(true)};
 $('#r-reset').onclick=()=>{$('#r-q').value='';['#r-forane','#r-cat'].forEach(s=>$(s).value='');$('#r-sort').value='name';renderParishes(true)};
