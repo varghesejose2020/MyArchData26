@@ -204,7 +204,9 @@ dialog::backdrop{background:rgba(15,9,7,.6);backdrop-filter:blur(3px)}
 .extnote[hidden]{display:none}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(40px + env(safe-area-inset-bottom))}
 @media (max-width:700px){.tools{grid-template-columns:1fr 1fr}.field{grid-column:1/-1}}
-@media (max-width:520px){.tab{flex:1 1 0;min-width:0;justify-content:center;padding:9px 6px;gap:5px;font-size:13px}.tab>svg{display:none}.tab{font-size:12px}.tab .n{padding:1px 6px;font-size:11px}.hero p{letter-spacing:.08em}.kv{grid-template-columns:96px 1fr}.rj-slide .ph,.rj-slide .ini{width:70px;height:70px}.mh .ph,.mh .ini{width:72px;height:72px}.grid{grid-template-columns:1fr}}
+.mgroup{margin:22px 0 10px;font:700 24px 'Cormorant Garamond',serif;color:var(--ink)}.mgroup small{font:500 13px system-ui,sans-serif;color:var(--muted);margin-left:8px}
+.mfacts{margin:6px 0 4px;color:var(--ink);line-height:1.55}
+@media (max-width:520px){.tab .n{display:none}.tab{flex:1 1 0;min-width:0;justify-content:center;padding:9px 6px;gap:5px;font-size:13px}.tab>svg{display:none}.tab{font-size:12px}.tab .n{padding:1px 6px;font-size:11px}.hero p{letter-spacing:.08em}.kv{grid-template-columns:96px 1fr}.rj-slide .ph,.rj-slide .ini{width:70px;height:70px}.mh .ph,.mh .ini{width:72px;height:72px}.grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -244,8 +246,9 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(4
   <div class="wrap tabs" role="tablist">
     <button class="tab" role="tab" id="tab-priests" aria-controls="panel-priests" aria-selected="true" data-tab="priests"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Priests <span class="n" id="n-priests">…</span></button>
     <button class="tab" role="tab" id="tab-parishes" aria-controls="panel-parishes" aria-selected="false" data-tab="parishes"><svg class="i" aria-hidden="true"><use href="#i-church"/></svg>Parishes <span class="n" id="n-parishes">…</span></button>
-    <button class="tab" role="tab" id="tab-native" aria-controls="panel-native" aria-selected="false" data-tab="native"><svg class="i" aria-hidden="true"><use href="#i-cross"/></svg>Vocations <span class="n" id="n-native">…</span></button>
     <button class="tab" role="tab" id="tab-transfers" aria-controls="panel-transfers" aria-selected="false" data-tab="transfers"><svg class="i" aria-hidden="true"><use href="#i-church"/></svg>Transfers <span class="n" id="n-transfers">…</span></button>
+    <button class="tab" role="tab" id="tab-missions" aria-controls="panel-missions" aria-selected="false" data-tab="missions"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg>Missions <span class="n" id="n-missions">…</span></button>
+    <button class="tab" role="tab" id="tab-native" aria-controls="panel-native" aria-selected="false" data-tab="native"><svg class="i" aria-hidden="true"><use href="#i-cross"/></svg>Vocations <span class="n" id="n-native">…</span></button>
   </div>
 </nav>
 
@@ -313,9 +316,15 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(4
     <nav class="pager" id="t-pager" aria-label="Transfers pages" hidden></nav>
     <p class="tnote" id="t-note"></p>
   </section>
+<section id="panel-missions" role="tabpanel" aria-labelledby="tab-missions" hidden>
+    <div class="stats" id="m-stats"></div>
+    <div class="tools"><div class="field"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="m-q" type="search" placeholder="Search mission, country or priest…" aria-label="Search missions"></div></div>
+    <div id="m-body"><div class="empty">Loading…</div></div>
+    <p class="tnote" id="m-note">Priests serving outside the archdiocese’s parishes: mission territories in India and ministries abroad. Counts come from the live directory and may differ from figures published on the archdiocese website.</p>
+  </section>
 </main>
 
-<footer class="wrap">Data refreshed daily from the Archdiocese parish system · <span id="stamp"></span> · Page version 11 Dec 2026 (d)</footer>
+<footer class="wrap">Data refreshed daily from the Archdiocese parish system · <span id="stamp"></span> · Page version 13 Dec 2026 (a)</footer>
 
 <dialog id="dlg" aria-labelledby="dlg-title"><div id="dlg-body"></div></dialog>
 
@@ -431,7 +440,7 @@ async function load(){
     e.main=e.ms[0];e.forane=e.main.parish?e.main.parish.forane_name:'';e.ph=phones(e);
     e.blob=norm([e.name,e.mobile,e.mobile2,e.order,...e.ms.flatMap(m=>[m.parish_name,m.parish_place,m.ministry_designation_name])].join(' '))});
   EXT.sort((a,b)=>(a.unnamed-b.unnamed)||a.name.localeCompare(b.name));
-  buildNative();renderNative();initTransfers();
+  buildNative();renderNative();initTransfers();initMissions();
   $('#n-priests').textContent=PR.length;$('#n-parishes').textContent=PA.length;$('#n-native').textContent=NAT.length;
   $('#stamp').textContent=PR.length+' priests · '+PA.length+' parishes & stations';
   fill('#p-role',uniq(PR.flatMap(p=>p.ms.map(m=>m.ministry_designation_name))));
@@ -672,6 +681,70 @@ function nativeModal(key){
   openDlg();
 }
 
+/* ---------- missions & abroad ---------- */
+const MDEF=[
+ {k:'etawah',kind:'in',name:'Etawah Mission',sub:'Uttar Pradesh, North India',m:p=>/^etawah$/i.test(p.n),
+  facts:'Established 1 May 1975 (formerly part of the Agra Mission). Serves the districts of Etawah, Mainpuri, Farrukhabad, Kannauj, Auraiya and Firozabad.',site:'https://www.etawahmission.org'},
+ {k:'jaipur',kind:'in',name:'Jaipur Mission',sub:'Rajasthan',m:p=>/^jaipur$/i.test(p.n),facts:'Started 2 June 2015; serves 12 districts of Rajasthan. Holy Family Syro-Malabar Church consecrated 20 Feb 2022.'},
+ {k:'odisha',kind:'in',name:'Odisha',sub:'Odisha',m:p=>/^odisha$/i.test(p.n)},
+ {k:'thuckalay',kind:'in',name:'Thuckalay',sub:'Tamil Nadu',m:p=>/^thuckalay$/i.test(p.n)},
+ {k:'blr',kind:'in',name:'Bangalore (studies)',sub:'Karnataka',m:p=>/^bangalore$/i.test(p.n)},
+ {k:'thr',kind:'in',name:'Thrissur (studies)',sub:'Kerala',m:p=>/^thrissur$/i.test(p.n)},
+ {k:'de',kind:'ab',name:'Germany',m:p=>/germany/i.test(p.pl)||/^germany$/i.test(p.n)},
+ {k:'it',kind:'ab',name:'Rome, Italy',m:p=>/^rome$/i.test(p.n)||/italy/i.test(p.pl)&&!/vatican/i.test(p.pl)},
+ {k:'uk',kind:'ab',name:'United Kingdom',m:p=>/^uk$/i.test(p.n)||/^uk$/i.test(p.pl)},
+ {k:'us',kind:'ab',name:'United States',m:p=>/^usa$/i.test(p.n)||/^usa$/i.test(p.pl)},
+ {k:'at',kind:'ab',name:'Austria',m:p=>/austria/i.test(p.pl)||/^austria$/i.test(p.n)},
+ {k:'ca',kind:'ab',name:'Canada',m:p=>/canada/i.test(p.pl)||/^canada$/i.test(p.n)},
+ {k:'ie',kind:'ab',name:'Ireland',m:p=>/ireland/i.test(p.pl)||/^ireland$/i.test(p.n)},
+ {k:'au',kind:'ab',name:'Australia',m:p=>/australia/i.test(p.pl)||/^melbourne$/i.test(p.n)},
+ {k:'mt',kind:'ab',name:'Malta',m:p=>/malta/i.test(p.pl)||/^malta$/i.test(p.n)},
+ {k:'ch',kind:'ab',name:'Switzerland',m:p=>/switzerland/i.test(p.pl)||/^switzerland$/i.test(p.n)},
+ {k:'va',kind:'ab',name:'Vatican City',m:p=>/vatican/i.test(p.pl)}
+];
+let MIS=[];
+function buildMissions(){
+  MIS=MDEF.map(d=>({...d,list:[]}));
+  PR.filter(p=>p.status!=='Demised').forEach(p=>(p.ms||[]).forEach(m=>{
+    const x={n:tidy(m.parish_name),pl:tidy(m.parish_place)};
+    if(PA.some(r=>norm(r.parish_name)===norm(x.n)))return;
+    const d=MIS.find(d=>d.m(x));if(d&&!d.list.some(e=>e.p===p))d.list.push({p,m});
+  }));
+  MIS=MIS.filter(d=>d.list.length);
+  MIS.forEach(d=>d.list.sort((a,b)=>(+b.m.is_primary_ministry)-(+a.m.is_primary_ministry)||a.p.name.localeCompare(b.p.name)));
+}
+function missionCard(d){
+  const roles={};d.list.forEach(e=>{const r=e.m.ministry_designation_name||'—';roles[r]=(roles[r]||0)+1});
+  const rs=Object.entries(roles).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`${n} ${esc(r)}`).join(' · ');
+  return `<article class="card"><button class="card-main" type="button" data-mission="${d.k}" aria-label="Open ${esc(d.name)}">
+    <div class="vc-w"><div class="vc">${d.list.length}</div></div><div class="cb"><div class="cn">${esc(d.name)}</div>
+    ${d.sub?`<div class="ln">${ico('pin')}<span>${esc(d.sub)}</span></div>`:''}<div class="cs">${rs}</div>
+    <div class="vnames">${d.list.slice(0,3).map(e=>esc(e.p.name)).join(', ')}${d.list.length>3?` +${d.list.length-3} more`:''}</div></div></button></article>`;
+}
+function renderMissions(){
+  const q=norm($('#m-q').value||''),L=MIS.filter(d=>!q||norm([d.name,d.sub,...d.list.map(e=>e.p.name)].join(' ')).includes(q));
+  const sec=(kind,t)=>{const l=L.filter(d=>d.kind===kind);if(!l.length)return '';return `<h2 class="mgroup">${t}<small>${l.reduce((a,d)=>a+d.list.length,0)} priests</small></h2><div class="grid">${l.map(missionCard).join('')}</div>`};
+  $('#m-body').innerHTML=(sec('in','Missions in India')+sec('ab','Abroad'))||'<div class="empty">Nothing matches your search.</div>';
+}
+function initMissions(){
+  buildMissions();
+  const tot=k=>MIS.filter(d=>d.kind===k).reduce((a,d)=>a+d.list.length,0),all=tot('in')+tot('ab');
+  $('#n-missions').textContent=all;
+  $('#m-stats').innerHTML=[['users','Priests outside parishes',all],['church','Missions in India',tot('in')],['globe','Priests abroad',tot('ab')],['star','Countries',MIS.filter(d=>d.kind==='ab').length]]
+    .map(([i,k,v])=>`<div class="stat"><div class="ic">${ico(i)}</div><div><b>${v}</b><span>${k}</span></div></div>`).join('');
+  $('#m-q').oninput=deb(renderMissions);renderMissions();
+}
+function missionModal(k){
+  const d=MIS.find(x=>x.k===k);if(!d)return;
+  $('#dlg-body').innerHTML=`<div class="mh"><div class="vc-w"><div class="vc">${d.list.length}</div></div><div><h2 id="dlg-title">${esc(d.name)}</h2>
+    <div class="cs">${esc(d.sub||(d.kind==='ab'?'Abroad':''))} · ${d.list.length} ${d.list.length===1?'priest':'priests'}</div></div>
+    <button class="x" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="mb">${d.facts?`<p class="mfacts">${esc(d.facts)}</p>`:''}${d.site?`<div class="macts"><a class="act" href="${esc(d.site)}" target="_blank" rel="noopener">${ico('globe')}Website</a></div>`:''}
+  <ul class="vlist">${d.list.map(({p,m})=>`<li><button class="link" type="button" data-priest="${esc(p.uid)}">${esc((m.name_prefix||'Fr.')+' '+p.name)}</button> <span class="badge b-${esc(p.stcls||p.status)}" style="color:#fff">${esc(p.status)}</span>
+    <div class="cs">${esc(m.ministry_designation_name||'')}${tidy(m.parish_name)!==d.name?' · '+esc(tidy(m.parish_name)):''}${m.join_date?' · since '+fmt(m.join_date):''}</div></li>`).join('')}</ul></div>`;
+  openDlg();
+}
+
 /* ---------- transfers: derived from history.json (daily snapshots of the archdiocese API) ---------- */
 let TR=[];
 function buildTransfers(){
@@ -767,18 +840,18 @@ function openDlg(){if(!dlg.open)dlg.showModal();dlg.querySelector('.mb')?.scroll
 dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close()});
 document.addEventListener('click',e=>{
   if(e.target.closest('a[href]'))return;                 // real links (call, WhatsApp, email) must work normally
-  const pr=e.target.closest('[data-priest]'),pa=e.target.closest('[data-parish]'),nv=e.target.closest('[data-native]');
-  if(pr)priestModal(pr.dataset.priest);else if(pa)parishModal(pa.dataset.parish);else if(nv)nativeModal(nv.dataset.native);
+  const pr=e.target.closest('[data-priest]'),pa=e.target.closest('[data-parish]'),nv=e.target.closest('[data-native]'),mi=e.target.closest('[data-mission]');
+  if(pr)priestModal(pr.dataset.priest);else if(pa)parishModal(pa.dataset.parish);else if(nv)nativeModal(nv.dataset.native);else if(mi)missionModal(mi.dataset.mission);
 });
 function showTab(t,push){
-  ['priests','parishes','native','transfers'].forEach(k=>{$('#panel-'+k).hidden=k!==t;$('#tab-'+k).setAttribute('aria-selected',k===t)});
+  ['priests','parishes','native','transfers','missions'].forEach(k=>{$('#panel-'+k).hidden=k!==t;$('#tab-'+k).setAttribute('aria-selected',k===t)});
   if(push)history.replaceState(null,'','#'+t);
 }
 document.querySelectorAll('.tab').forEach(b=>{
   b.onclick=()=>showTab(b.dataset.tab,true);
-  b.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const order=['priests','parishes','native','transfers'],i=order.indexOf(b.dataset.tab),o=order[(i+(e.key==='ArrowRight'?1:3))%4];showTab(o,true);$('#tab-'+o).focus()}};
+  b.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const order=['priests','parishes','transfers','missions','native'],i=order.indexOf(b.dataset.tab),o=order[(i+(e.key==='ArrowRight'?1:4))%5];showTab(o,true);$('#tab-'+o).focus()}};
 });
-function route(){const h=location.hash.slice(1);showTab(['parishes','native','transfers'].includes(h)?h:'priests')}
+function route(){const h=location.hash.slice(1);showTab(['parishes','native','transfers','missions'].includes(h)?h:'priests')}
 addEventListener('hashchange',route);
 let tm;const deb=f=>()=>{clearTimeout(tm);tm=setTimeout(f,150)};
 $('#p-q').oninput=deb(()=>renderPriests(true));$('#r-q').oninput=deb(()=>renderParishes(true));
