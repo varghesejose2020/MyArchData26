@@ -57,7 +57,39 @@ def tidy_records(hist):
             return any(c is not e and norm(c['designation']) == norm(e['designation'])
                        and norm(c['parish_name'] + c['parish_place']) == norm(e['parish_name'] + e['parish_place'])
                        and str(c['join_date'] or '') <= str(e['ended_seen'] or '9999') for c in cur)
-        ent['records'] = [r for r in recs if not dup(r)]
+        recs = [r for r in recs if not dup(r)]
+        # Same parish + designation, the second record appearing just as the first disappears = the join date
+        # was edited in the directory. Merge into one posting that keeps the newest join date.
+        def sameposting(a, b):
+            return (norm(a['designation']) == norm(b['designation'])
+                    and norm(a['parish_name'] + a['parish_place']) == norm(b['parish_name'] + b['parish_place']))
+        def days(a, b):
+            return (datetime.date.fromisoformat(str(a)[:10]) - datetime.date.fromisoformat(str(b)[:10])).days
+        changed = True
+        while changed:
+            changed = False
+            for a in recs:
+                if a['current'] or not a.get('ended_seen'):
+                    continue
+                for b in recs:
+                    if b is a or not sameposting(a, b) or b['first_seen'] is None:
+                        continue
+                    if 0 <= days(b['first_seen'], a['ended_seen']) <= 3 or 0 <= days(a['ended_seen'], b['first_seen']) <= 3:
+                        b['first_seen'] = min(a['first_seen'], b['first_seen'])
+                        recs.remove(a); changed = True
+                        break
+                if changed:
+                    break
+        # two past records of the identical post that were visible on the same days are one post listed twice
+        for a in list(recs):
+            for b in recs:
+                if (b is not a and a in recs and not a['current'] and not b['current'] and sameposting(a, b)
+                        and a.get('ended_seen') and b.get('ended_seen')
+                        and str(a['first_seen']) <= str(b['ended_seen']) and str(b['first_seen']) <= str(a['ended_seen'])
+                        and str(a['join_date'] or '') <= str(b['join_date'] or '')):
+                    b['first_seen'] = min(a['first_seen'], b['first_seen'])
+                    recs.remove(a)
+        ent['records'] = recs
 
 def apply(hist, priests, day):
     """Fold one day's snapshot (list of priest dicts) into hist."""
