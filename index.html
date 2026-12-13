@@ -206,7 +206,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(4
 @media (max-width:700px){.tools{grid-template-columns:1fr 1fr}.field{grid-column:1/-1}}
 .mgroup{margin:22px 0 10px;font:700 24px 'Cormorant Garamond',serif;color:var(--ink)}.mgroup small{font:500 13px system-ui,sans-serif;color:var(--muted);margin-left:8px}
 .mfacts{margin:6px 0 4px;color:var(--ink);line-height:1.55}
-@media (max-width:520px){.tab .n{display:none}.tab{flex:1 1 0;min-width:0;justify-content:center;padding:9px 6px;gap:5px;font-size:13px}.tab>svg{display:none}.tab{font-size:12px}.tab .n{padding:1px 6px;font-size:11px}.hero p{letter-spacing:.08em}.kv{grid-template-columns:96px 1fr}.rj-slide .ph,.rj-slide .ini{width:70px;height:70px}.mh .ph,.mh .ini{width:72px;height:72px}.grid{grid-template-columns:1fr}}
+.tab{position:relative}.tdot{position:absolute;top:-6px;right:-2px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#d93025;color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+@media (max-width:520px){.tab .n{display:none}.tdot{right:0;top:-8px}.tab{flex:1 1 0;min-width:0;justify-content:center;padding:9px 6px;gap:5px;font-size:13px}.tab>svg{display:none}.tab{font-size:12px}.tab .n{padding:1px 6px;font-size:11px}.hero p{letter-spacing:.08em}.kv{grid-template-columns:96px 1fr}.rj-slide .ph,.rj-slide .ini{width:70px;height:70px}.mh .ph,.mh .ini{width:72px;height:72px}.grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -246,7 +247,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(4
   <div class="wrap tabs" role="tablist">
     <button class="tab" role="tab" id="tab-priests" aria-controls="panel-priests" aria-selected="true" data-tab="priests"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Priests <span class="n" id="n-priests">…</span></button>
     <button class="tab" role="tab" id="tab-parishes" aria-controls="panel-parishes" aria-selected="false" data-tab="parishes"><svg class="i" aria-hidden="true"><use href="#i-church"/></svg>Parishes <span class="n" id="n-parishes">…</span></button>
-    <button class="tab" role="tab" id="tab-transfers" aria-controls="panel-transfers" aria-selected="false" data-tab="transfers"><svg class="i" aria-hidden="true"><use href="#i-church"/></svg>Transfers <span class="n" id="n-transfers">…</span></button>
+    <button class="tab" role="tab" id="tab-transfers" aria-controls="panel-transfers" aria-selected="false" data-tab="transfers"><svg class="i" aria-hidden="true"><use href="#i-church"/></svg>Transfers <span class="n" id="n-transfers">…</span><span class="tdot" id="tdot" hidden aria-live="polite"></span></button>
     <button class="tab" role="tab" id="tab-missions" aria-controls="panel-missions" aria-selected="false" data-tab="missions"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg>Missions <span class="n" id="n-missions">…</span></button>
     <button class="tab" role="tab" id="tab-native" aria-controls="panel-native" aria-selected="false" data-tab="native"><svg class="i" aria-hidden="true"><use href="#i-cross"/></svg>Vocations <span class="n" id="n-native">…</span></button>
   </div>
@@ -324,7 +325,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(4
   </section>
 </main>
 
-<footer class="wrap">Data refreshed daily from the Archdiocese parish system · <span id="stamp"></span> · Page version 13 Dec 2026 (a)</footer>
+<footer class="wrap">Data refreshed daily from the Archdiocese parish system · <span id="stamp"></span> · Page version 13 Dec 2026 (b)</footer>
 
 <dialog id="dlg" aria-labelledby="dlg-title"><div id="dlg-body"></div></dialog>
 
@@ -809,7 +810,15 @@ function initTransfers(){
   $('#n-transfers').textContent=TR.length;
   $('#t-note').textContent=`Transfers are detected from daily snapshots of the directory${Object.keys(HIST).length?'':' (history not loaded)'}; the date shown is the new posting’s start date. Only ${new Date().getFullYear()} is listed; changes before April are only partly known.`;
   renderTransfers();
+  /* unseen-transfers badge: counts transfers (last 30 days) dated after the newest one this browser has already seen */
+  let seen='';try{seen=localStorage.getItem('trSeen')||''}catch(e){}
+  const fresh=TR.filter(t=>isNew(t.date)&&t.date>seen).length;
+  trLatest=TR.reduce((m,t)=>t.date>m?t.date:m,'');
+  const dot=$('#tdot');if(dot){dot.textContent=fresh;dot.hidden=!fresh;dot.title=fresh+' new transfer'+(fresh>1?'s':'')}
+  if(!$('#panel-transfers').hidden)markTransfersSeen();
 }
+let trLatest='';
+function markTransfersSeen(){try{if(trLatest)localStorage.setItem('trSeen',trLatest)}catch(e){}const d=$('#tdot');if(d)d.hidden=true}
 function parishModal(id){
   const r=PA.find(x=>x.parish_id===id);if(!r)return;
   const web=r.domain_name?`https://${tidy(r.domain_name).replace(/^https?:\/\//,'')}`:'',ph=phone(r.phone);
@@ -845,6 +854,7 @@ document.addEventListener('click',e=>{
 });
 function showTab(t,push){
   ['priests','parishes','native','transfers','missions'].forEach(k=>{$('#panel-'+k).hidden=k!==t;$('#tab-'+k).setAttribute('aria-selected',k===t)});
+  if(t==='transfers')markTransfersSeen();
   if(push)history.replaceState(null,'','#'+t);
 }
 document.querySelectorAll('.tab').forEach(b=>{
