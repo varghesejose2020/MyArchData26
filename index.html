@@ -305,7 +305,6 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(4
     <div class="stats" id="t-stats"></div>
     <div class="tools">
       <div class="field"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="t-q" type="search" placeholder="Search priest or parish (from or to)…" aria-label="Search transfers"></div>
-      <select id="t-year" aria-label="Year"></select>
       <select id="t-sort" aria-label="Sort"><option value="new">Sort: Newest first</option><option value="old">Oldest first</option><option value="name">Priest A–Z</option></select>
     </div>
     <div class="meta"><span id="t-count"></span><button class="btn" id="t-reset" type="button">Reset filters</button></div>
@@ -698,10 +697,11 @@ function buildTransfers(){
       const prev=hp.filter(x=>x.current&&norm(tidy(x.parish_name)+tidy(x.parish_place))!==pid(m)).sort((a,b)=>String(b.start).localeCompare(String(a.start)))[0];
       if(!prev)return;const id=p.uid+'|'+m.join_date+'|'+pid(m);if(seen.has(id))return;seen.add(id);
       TR.push({date:m.join_date,name:p.name,uid:p.uid,live:true,from:{n:tidy(prev.parish_name),pl:tidy(prev.parish_place),d:prev.designation},to:{n:tidy(m.parish_name),pl:tidy(m.parish_place),d:m.ministry_designation_name}})})});
+  const YR=String(new Date().getFullYear());TR=TR.filter(t=>t.date.startsWith(YR));   // this year only
   TR.forEach(t=>t.blob=norm(t.name+t.from.n+t.from.pl+t.to.n+t.to.pl));
 }
 function filteredTransfers(){
-  const q=norm($('#t-q').value),y=$('#t-year').value,so=$('#t-sort').value;
+  const q=norm($('#t-q').value),y='',so=$('#t-sort').value;
   const L=TR.filter(t=>(!y||t.date.startsWith(y))&&(!q||t.blob.includes(q)));
   return L.sort(so==='old'?(a,b)=>a.date.localeCompare(b.date):so==='name'?(a,b)=>a.name.localeCompare(b.name):(a,b)=>b.date.localeCompare(a.date)||a.name.localeCompare(b.name));
 }
@@ -718,7 +718,7 @@ function renderTransfers(reset){
   const L=filteredTransfers(),yr=String(new Date().getFullYear());
   const cur=TR.filter(t=>t.date.startsWith(yr)),moved=new Set(TR.map(t=>t.name)).size;
   const dest=new Map();cur.forEach(t=>dest.set(t.to.n,(dest.get(t.to.n)||0)+1));
-  $('#t-stats').innerHTML=[['users','Transfers recorded',TR.length],['church','In '+yr,cur.length],['cross','Priests moved',moved],['star','Latest',TR.length?fmt(TR.slice().sort((a,b)=>b.date.localeCompare(a.date))[0].date):'—']]
+  $('#t-stats').innerHTML=[['users','Transfers in '+yr,TR.length],['church','This month',TR.filter(t=>t.date.startsWith(new Date().toISOString().slice(0,7))).length],['cross','Priests moved',moved],['star','Latest',TR.length?fmt(TR.slice().sort((a,b)=>b.date.localeCompare(a.date))[0].date):'—']]
     .map(([i,k,v])=>`<div class="stat"><div class="ic">${ico(i)}</div><div><b>${v}</b><span>${k}</span></div></div>`).join('');
   tPage=Math.min(Math.max(1,tPage),Math.max(1,Math.ceil(L.length/PAGE)));const a=(tPage-1)*PAGE;
   $('#t-count').textContent=L.length?`Showing ${a+1}–${Math.min(a+PAGE,L.length)} of ${L.length} transfers`:'No transfers found';
@@ -727,10 +727,8 @@ function renderTransfers(reset){
 }
 function initTransfers(){
   buildTransfers();
-  const ys=[...new Set(TR.map(t=>t.date.slice(0,4)))].sort().reverse();
-  $('#t-year').innerHTML='<option value="">All years</option>'+ys.map(y=>`<option>${y}</option>`).join('');
   $('#n-transfers').textContent=TR.length;
-  $('#t-note').textContent=`Transfers are detected from daily snapshots of the directory${Object.keys(HIST).length?'':' (history not loaded)'}; the date shown is the new posting’s start date. Changes before April 2026 are only partly known.`;
+  $('#t-note').textContent=`Transfers are detected from daily snapshots of the directory${Object.keys(HIST).length?'':' (history not loaded)'}; the date shown is the new posting’s start date. Only ${new Date().getFullYear()} is listed; changes before April are only partly known.`;
   renderTransfers();
 }
 function parishModal(id){
@@ -785,9 +783,9 @@ $('#p-chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;pStatus
 document.addEventListener('click',e=>{if(e.target.id==='p-extbtn')document.querySelector('#p-chips .chip[data-status="__ext"]').click()});
 $('#p-pager').onclick=e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;pPage=+b.dataset.page;renderPriests();$('#p-count').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#r-pager').onclick=e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;rPage=+b.dataset.page;renderParishes();$('#r-count').scrollIntoView({behavior:'smooth',block:'start'})};
-$('#t-q').oninput=deb(()=>renderTransfers(true));['#t-year','#t-sort'].forEach(x=>$(x).onchange=()=>renderTransfers(true));
+$('#t-q').oninput=deb(()=>renderTransfers(true));$('#t-sort').onchange=()=>renderTransfers(true);
 $('#t-pager').onclick=e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;tPage=+b.dataset.page;renderTransfers();$('#t-count').scrollIntoView({behavior:'smooth',block:'start'})};
-$('#t-reset').onclick=()=>{$('#t-q').value='';$('#t-year').value='';$('#t-sort').value='new';renderTransfers(true)};
+$('#t-reset').onclick=()=>{$('#t-q').value='';$('#t-sort').value='new';renderTransfers(true)};
 $('#v-q').oninput=deb(()=>renderNative(true));['#v-min','#v-sort'].forEach(s=>$(s).onchange=()=>renderNative(true));
 $('#v-pager').onclick=e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;vPage=+b.dataset.page;renderNative();$('#v-count').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#v-reset').onclick=()=>{$('#v-q').value='';$('#v-min').value='1';$('#v-sort').value='count';renderNative(true)};
