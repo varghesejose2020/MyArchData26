@@ -45,6 +45,20 @@ def load():
         return h
     return {'updated': None, 'priests': {}}
 
+def tidy_records(hist):
+    """Drop 'past' postings that are really the same post as a current one (same parish + designation) whose
+    join date was corrected later. A genuine return to a post starts AFTER the earlier spell ended, so it is kept."""
+    for ent in hist['priests'].values():
+        recs = ent['records']
+        cur = [r for r in recs if r['current']]
+        def dup(e):
+            if e['current']:
+                return False
+            return any(c is not e and norm(c['designation']) == norm(e['designation'])
+                       and norm(c['parish_name'] + c['parish_place']) == norm(e['parish_name'] + e['parish_place'])
+                       and str(c['join_date'] or '') <= str(e['ended_seen'] or '9999') for c in cur)
+        ent['records'] = [r for r in recs if not dup(r)]
+
 def apply(hist, priests, day):
     """Fold one day's snapshot (list of priest dicts) into hist."""
     prev_total = sum(1 for v in hist['priests'].values() if any(r['current'] for r in v['records']))
@@ -81,6 +95,13 @@ def apply(hist, priests, day):
             cand = [x for x in ent['records'] if x['key'] not in matched and str(x['join_date'] or '') == str(m.get('join_date') or '')]
             r = (next((x for x in cand if norm(x['designation']) == dn and norm(x['parish_name'] + x['parish_place']) == pn), None)
                  or next((x for x in cand if norm(x['designation']) == dn or norm(x['parish_name'] + x['parish_place']) == pn), None))
+            if r is None:
+                # Same designation AND same parish but a different join date = the join date was corrected
+                # in the directory, not a new posting. Keep one record and take the new date.
+                r = next((x for x in ent['records'] if x['current'] and x['key'] not in matched
+                          and norm(x['designation']) == dn and norm(x['parish_name'] + x['parish_place']) == pn), None)
+                if r is not None:
+                    r['join_date'] = m.get('join_date'); r['start'] = m.get('join_date')
             if r is not None:
                 rk = r['key']
             else:
@@ -106,6 +127,7 @@ def apply(hist, priests, day):
             for r in ent['records']:
                 if r['current']:
                     r['current'] = False; r['ended_seen'] = day
+    tidy_records(hist)
     hist['updated'] = day
     hist.setdefault('since', day)
     return True
