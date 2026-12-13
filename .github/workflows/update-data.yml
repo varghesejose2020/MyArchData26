@@ -16,28 +16,26 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Fetch Priests Data
+        env:
+          PRIESTS_API_URL: ${{ secrets.PRIESTS_API_URL }}
         run: |
-          curl -L -A "Mozilla/5.0" -H "Cache-Control: no-cache" \
-          -o priests.json \
-          "https://myparish.archeparchybookkeeping.org/index.php/MobileApi/all_priests_with_current_ministry"
+          test -n "$PRIESTS_API_URL" || { echo "Secret PRIESTS_API_URL is not set"; exit 1; }
+          curl -fsSL -A "Mozilla/5.0" -H "Cache-Control: no-cache" \
+            -o priests.json "$PRIESTS_API_URL"
 
       - name: Fetch Parishes Data
+        env:
+          PARISHES_API_URL: ${{ secrets.PARISHES_API_URL }}
         run: |
-          curl -L -A "Mozilla/5.0" -H "Cache-Control: no-cache" \
-          -o parishes.json \
-          "https://myparish.archeparchybookkeeping.org/index.php/MobileApi/get_all_parishes"
+          test -n "$PARISHES_API_URL" || { echo "Secret PARISHES_API_URL is not set"; exit 1; }
+          curl -fsSL -A "Mozilla/5.0" -H "Cache-Control: no-cache" \
+            -o parishes.json "$PARISHES_API_URL"
 
-      - name: Preview data (debug)
-        run: |
-          echo "Priests sample:"
-          head -n 5 priests.json
-          echo "Parishes sample:"
-          head -n 5 parishes.json
-
-      - name: Validate files (not empty)
+      - name: Validate files (not empty, valid JSON)
         run: |
           test -s priests.json
           test -s parishes.json
+          python3 -c "import json;json.load(open('priests.json'));json.load(open('parishes.json'));print('JSON ok')"
 
       - name: Update priest posting history
         run: python3 build_history.py
