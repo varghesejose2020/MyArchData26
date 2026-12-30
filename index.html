@@ -530,16 +530,24 @@ function prevPostings(p){
   return `<h3>Previous postings</h3><ul class="tl">${L.map(x=>`<li class="${x.primary?'':'sec'}"><b>${esc(x.designation)}</b><br>${esc(x.parish_name)}${x.parish_place?', '+esc(x.parish_place):''}
     <div class="cs">${fmt(x.start)} → ${fmt(x.end)}${x.start&&x.end&&spanBetween(x.start,x.end)?' · '+spanBetween(x.start,x.end):''}</div></li>`).join('')}</ul><p class="note">Recorded from daily data; end dates are the next posting's start or the day the change was noticed.</p>`;
 }
+/* true if every part of the name appears in one row of the parish website's table */
+function onSite(f,name){
+  if(!f)return false;
+  const words=t=>String(t).toLowerCase().replace(/[^a-z\u0D00-\u0D7F]+/g,' ').split(' ').filter(w=>w.length>1&&!['fr','rev','dr','msgr'].includes(w));
+  const n=words(name);
+  return n.length>0&&f.tables.some(t=>t.some(row=>{const w=new Set(words(row.join(' ')));return n.every(x=>w.has(x))}));
+}
 function pastPriests(r){
   const pk=pkey(r),now=new Set(r.priests.map(p=>norm(p.name))),out=[];
   Object.entries(HIST).forEach(([hk,h])=>{
     if(now.has(norm(h.name)))return;
+    if(onSite(FORMER[r.parish_id],h.name))return;
     h.postings.forEach(x=>{if(x.end&&x.pk===pk&&(x.primary||/vicar|priest-in-charge/i.test(x.designation)))out.push({name:h.name,hk,...x})});
   });
   out.sort((a,b)=>String(b.end).localeCompare(String(a.end)));
   if(!out.length)return '';
   const nm=n=>esc(n.replace(/^(Fr\.?\s*)+/i,'Fr. '));
-  return `<h3>Past priests</h3><ul class="tl">${out.slice(0,15).map(x=>`<li class="sec">${priestByHK.has(x.hk)?`<button class="link" type="button" data-priest="${esc(priestByHK.get(x.hk).uid)}">${nm(x.name)}</button>`:`<b>${nm(x.name)}</b>`}
+  return `${FORMER[r.parish_id]?'<p class="note">Recorded from daily updates, not found in the parish website list:</p>':'<h3>Former ministries</h3>'}<ul class="tl">${out.slice(0,15).map(x=>`<li class="sec">${priestByHK.has(x.hk)?`<button class="link" type="button" data-priest="${esc(priestByHK.get(x.hk).uid)}">${nm(x.name)}</button>`:`<b>${nm(x.name)}</b>`}
     <div class="cs">${esc(x.designation)} · ${fmt(x.start)} → ${fmt(x.end)}</div></li>`).join('')}</ul>`;
 }
 
@@ -845,8 +853,7 @@ function parishModal(id){
     <dt>Phone</dt><dd>${telLink(r.phone)||'—'}</dd>
     <dt>Email</dt><dd>${r.email?`<a href="mailto:${esc(tidy(r.email))}">${esc(tidy(r.email))}</a>`:'—'}</dd>
     <dt>Website</dt><dd>${web?`<a href="${esc(web)}" target="_blank" rel="noopener">${esc(tidy(r.domain_name))}</a>`:'—'}</dd></dl>
-  ${formerList(r)}
-  ${pastPriests(r)}</div>`;
+  ${formerList(r)}${pastPriests(r)}</div>`;
   openDlg();
 }
 
