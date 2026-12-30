@@ -9,8 +9,16 @@ def dmy(s):
     except ValueError:
         return ""
 
+def photo_url(path):
+    path = (path or "").strip()
+    if not path or path.startswith("http"):
+        return path
+    return "https://myparish.archeparchybookkeeping.org/" + path.removeprefix("./").lstrip("/")
+
+def newest_first(rows):
+    return sorted(rows, key=lambda x: str(x.get("join_date") or ""), reverse=True)
+
 def table(rows):
-    rows = sorted(rows, key=lambda x: str(x.get("join_date") or ""), reverse=True)
     out = [["Name", "Designation", "From", "To"]]
     for x in rows:   # phone numbers and addresses are deliberately not saved
         out.append([(x.get("name") or "").strip(), (x.get("priest_type") or "").strip(),
@@ -40,7 +48,8 @@ with sync_playwright() as p:
             rows = info.value.json().get("former_priest") or []
             if rows:
                 result[r["parish_id"]] = {"name": r["parish_name"], "place": r["parish_place"], "url": url,
-                                          "fetched": date.today().isoformat(), "tables": [table(rows)]}
+                                          "fetched": date.today().isoformat(), "tables": [table(newest_first(rows))],
+                                          "photos": [photo_url(x.get("photo")) for x in newest_first(rows)]}
                 saved += 1
             else:
                 empty.append(domain)
