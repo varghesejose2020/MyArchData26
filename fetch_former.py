@@ -18,6 +18,19 @@ def photo_url(path):
 def newest_first(rows):
     return sorted(rows, key=lambda x: str(x.get("join_date") or ""), reverse=True)
 
+def keep_history(old, new):
+    """Add back earlier rows that have disappeared from the website, so nothing collected is lost."""
+    if not old:
+        return new
+    seen = {(r[0], r[2]) for r in new["tables"][0][1:]}
+    both = list(zip(new["tables"][0][1:], new["photos"]))
+    pics = old.get("photos") or []
+    both += [(r, pics[i] if i < len(pics) else "") for i, r in enumerate(old["tables"][0][1:]) if (r[0], r[2]) not in seen]
+    both.sort(key=lambda b: b[0][2].split("-")[::-1], reverse=True)
+    new["tables"] = [[new["tables"][0][0]] + [r for r, _ in both]]
+    new["photos"] = [p for _, p in both]
+    return new
+
 def table(rows):
     out = [["Name", "Designation", "From", "To"]]
     for x in rows:   # phone numbers and addresses are deliberately not saved
@@ -50,6 +63,7 @@ with sync_playwright() as p:
                 result[r["parish_id"]] = {"name": r["parish_name"], "place": r["parish_place"], "url": url,
                                           "fetched": date.today().isoformat(), "tables": [table(newest_first(rows))],
                                           "photos": [photo_url(x.get("photo")) for x in newest_first(rows)]}
+                result[r["parish_id"]] = keep_history(old.get(r["parish_id"]), result[r["parish_id"]])
                 saved += 1
             else:
                 empty.append(domain)
