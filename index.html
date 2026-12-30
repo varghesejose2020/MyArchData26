@@ -829,9 +829,11 @@ function initTransfers(){
 }
 let trLatest='';
 function markTransfersSeen(){try{if(trLatest)localStorage.setItem('trSeen',trLatest)}catch(e){}const d=$('#tdot');if(d)d.hidden=true}
+/* small picture beside a former priest's name; removed if it fails to load */
+function formerPhoto(f,n){const u=(f.photos||[])[n];return /^https:/.test(u||'')&&!/default_icon/.test(u)?`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()" style="width:36px;height:36px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px">`:''}
 function formerList(r){
   const f=FORMER[r.parish_id];if(!f)return '';
-  return `<h3>Former ministries</h3>`+f.tables.map(t=>`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">${t.map((row,i)=>`<tr>${row.map(c=>`<${i?'td':'th'} style="text-align:left;vertical-align:top;padding:6px 8px 6px 0;border-bottom:1px solid var(--line)">${esc(c)}</${i?'td':'th'}>`).join('')}</tr>`).join('')}</table></div>`).join('')+`<p class="note">From the <a href="${esc(f.url)}" target="_blank" rel="noopener">parish website</a>, fetched ${fmt(f.fetched)}.</p>`;
+  return `<h3>Former ministries</h3>`+f.tables.map(t=>`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">${t.map((row,i)=>`<tr>${row.map((c,j)=>`<${i?'td':'th'} style="text-align:left;vertical-align:top;padding:6px 8px 6px 0;border-bottom:1px solid var(--line)">${i&&!j?formerPhoto(f,i-1):''}${esc(c)}</${i?'td':'th'}>`).join('')}</tr>`).join('')}</table></div>`).join('')+`<p class="note">From the <a href="${esc(f.url)}" target="_blank" rel="noopener">parish website</a>, fetched ${fmt(f.fetched)}.</p>`;
 }
 function parishModal(id){
   const r=PA.find(x=>x.parish_id===id);if(!r)return;
