@@ -1,0 +1,33 @@
+name: Update Former Ministries
+
+on:
+  schedule:
+    - cron: "30 1 * * 0"   # Sundays, 7:00 am India time
+  workflow_dispatch:
+
+jobs:
+  former:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install browser
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+      - name: Fetch all parishes
+        run: python3 fetch_former.py
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add former.json
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Update former ministries"
+            git pull --rebase
+            git push
+          fi
