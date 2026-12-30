@@ -336,6 +336,13 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const tidy=s=>String(s||'').replace(/\s+/g,' ').trim();
+/* The directory writes "House Given"; show "Given House". Only two-word names are turned round (suffixes such as (Jr), Msgr. or MCBS stay at the end). Longer names are left as recorded. */
+function disp(name){
+  let t=tidy(name),tail=[],m;
+  while((m=/\s*(\([^)]*\)|\b(?:Msgr|MCBS|MST|CMI|VC)\.?)$/i.exec(t))){tail.unshift(m[1]);t=t.slice(0,m.index)}
+  const w=t.split(' ');
+  return w.length===2&&w.every(x=>/^[^\d.()]{2,}$/.test(x))?[w[1],w[0],...tail].join(' '):tidy(name);
+}
 const ico=(n,cls='')=>`<svg class="i ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DATE=/^(\d{4})-(\d{2})-(\d{2})/;
@@ -427,9 +434,9 @@ async function load(){
       .sort((x,y)=>(+y.is_primary_ministry)-(+x.is_primary_ministry)||String(y.join_date).localeCompare(String(x.join_date)));
     p.main=p.ms[0]||null;p.forane=p.main&&p.main.parish?p.main.parish.forane_name:'';
     p.ph=phones(p);
-    p.blob=norm([p.name,p.nickname,p.mobile,p.mobile2,p.nativeparish,p.nativeparishplace,...p.ms.flatMap(m=>[m.parish_name,m.parish_place,m.ministry_designation_name])].join(' '));
+    p.blob=norm([p.name,disp(p.name),p.nickname,p.mobile,p.mobile2,p.nativeparish,p.nativeparishplace,...p.ms.flatMap(m=>[m.parish_name,m.parish_place,m.ministry_designation_name])].join(' '));
   });
-  PA.forEach(r=>{r.blob=norm([r.parish_name,r.parish_place,r.address,r.email,r.phone,r.forane_name,...r.priests.map(p=>p.name+p.nickname)].join(' '))});
+  PA.forEach(r=>{r.blob=norm([r.parish_name,r.parish_place,r.address,r.email,r.phone,r.forane_name,...r.priests.map(p=>p.name+p.nickname+' '+disp(p.name))].join(' '))});
   /* priests assigned in parishes.json but missing from priests.json — kept in their own list */
   PA.forEach(r=>r.priests.forEach(q=>{
     const nm=tidy(q.name);if(nm&&findPriest(q,r))return;
@@ -465,7 +472,7 @@ function renderRecent(){
   $('#rj').hidden=!L.length;if(!L.length)return;
   const tr=$('#rj-track'),dots=$('#rj-dots');
   tr.innerHTML=L.map(({p,m},i)=>{return `<button class="rj-slide" type="button" data-priest="${esc(p.uid)}" role="group" aria-roledescription="slide" aria-label="${i+1} of ${L.length}">${photo(p.photo,p.name)}<div class="cb">
-    <div class="cn">${esc(m.name_prefix||'Fr.')} ${esc(p.name)}</div>
+    <div class="cn">${esc(m.name_prefix||'Fr.')} ${esc(disp(p.name))}</div>
     <div class="cs">${esc(m.ministry_designation_name)} · ${esc(tidy(m.parish_name))}${m.parish_place?', '+esc(tidy(m.parish_place)):''}</div>
     <span class="rj-pill">Joined ${fmt(m.join_date)}</span></div></button>`}).join('');
   dots.innerHTML=L.map((_,i)=>`<button class="dot" type="button" role="tab" aria-label="Go to slide ${i+1}" aria-current="${i===0}" data-i="${i}"></button>`).join('');
@@ -488,14 +495,15 @@ function priestCard(p){
   const m=p.main,pre=p.unnamed?'':(m&&m.name_prefix)||'Fr.',ord=fullAge(p.date_of_ordination),yr=(DATE.exec(p.date_of_ordination)||[])[1];
   const first=p.ph[0];
   return `<article class="card st-${esc(p.stcls||p.status)}">
-    <button class="card-main" type="button" data-priest="${esc(p.ext?p.key:p.uid)}" aria-label="Open profile of ${esc(p.name)}">${photo(p.photo,p.name)}<div class="cb">
-      <div class="cn">${esc((pre?pre+' ':'')+p.name)}</div>
+    <button class="card-main" type="button" data-priest="${esc(p.ext?p.key:p.uid)}" aria-label="Open profile of ${esc(disp(p.name))}">${photo(p.photo,p.name)}<div class="cb">
+      <div class="cn">${esc((pre?pre+' ':'')+disp(p.name))}</div>
       ${p.nickname?`<div class="nick">“${esc(p.nickname)}”</div>`:''}
       <div class="ln">${ico('brief')}<span>${m?`<b>${esc(m.ministry_designation_name)}</b> · ${esc(tidy(m.parish_name))}${m.parish_place?', '+esc(tidy(m.parish_place)):''}`:'No current posting'}</span></div>
       ${p.ext?'':`<div class="ln">${ico('cake')}<span>Birthday ${fmtDM(p.date_of_birth)}</span></div>
       <div class="ln">${ico('cross')}<span>Ordained ${yr?yr:'—'}${ord!==null?` · ${ord} yrs`:''}</span></div>`}
       <div class="row"><span class="badge b-${esc(p.stcls||p.status)}">${esc(p.status)}</span>${p.order?`<span class="badge b-gold">${esc(p.order)}</span>`:''}${p.ms.length>1?`<span class="badge b-role">+${p.ms.length-1} more role${p.ms.length>2?'s':''}</span>`:''}</div>
     </div></button>
+    ${cardPostings(p)}
     <div class="acts">${first?p.ph.map(x=>numChip(x)).join(''):`<span class="act off">${ico('phone')}No number</span>`}</div>
   </article>`;
 }
@@ -523,12 +531,69 @@ function renderPriests(reset){
 }
 
 /* ---------- history ---------- */
+/* Previous postings = parish websites (primary) + daily API history (history.json).
+   A website record is attached to a priest only if the identity check passes. */
+let WEB=null;
+const nameWords=n=>String(n||'').toLowerCase().replace(/\([^)]*\)/g,' ').replace(/[^a-z]+/g,' ').split(' ').filter(w=>w&&!['fr','rev','dr','msgr','very','v'].includes(w));
+const picKey=u=>!u||/default/i.test(u)?'':u.split('/').pop().toLowerCase();
+const isoDate=d=>/^\d\d-\d\d-\d{4}$/.test(d||'')?d.split('-').reverse().join('-'):'';
+function webIndex(){
+  if(WEB)return WEB;
+  WEB=new Map();
+  const byPic=new Map(),byName=new Map(),add=(m,k,v)=>(m.get(k)||m.set(k,[]).get(k)).push(v);
+  PR.forEach(p=>{if(picKey(p.photo))add(byPic,picKey(p.photo),p);add(byName,nameWords(p.name).sort().join(' '),p);WEB.set(p,{sure:[],doubt:[]})});
+  const seen=new Set();
+  Object.values(FORMER).forEach(f=>(f.tables[0]||[]).slice(1).forEach((row,i)=>{
+    const [name,designation,from,to]=row,words=nameWords(name);if(!words.length)return;
+    const r={designation,start:isoDate(from),end:isoDate(to),parish_name:tidy(f.name),parish_place:tidy(f.place)};
+    r.pk=pkey(r);
+    const id=[words.slice().sort().join(' '),r.pk,r.start,r.end,norm(designation)].join('|');
+    if(seen.has(id))return;seen.add(id);
+    const pic=picKey((f.photos||[])[i]),same=byPic.get(pic)||[],named=byName.get(words.slice().sort().join(' '))||[];
+    const early=p=>r.start&&p.date_of_ordination&&r.start<p.date_of_ordination;
+    if(same.length===1&&nameWords(same[0].name).some(w=>words.includes(w))){
+      const p=same[0];
+      if(early(p))WEB.get(p).doubt.push({...r,why:'same photo, but dated before ordination'});
+      else WEB.get(p).sure.push(r);
+    }else if(named.length===1&&!early(named[0])){
+      WEB.get(named[0]).doubt.push({...r,why:pic?'same name, different photo':'same name only, no photo to confirm'});
+    }
+  }));
+  return WEB;
+}
+function postingHistory(p){
+  const w=webIndex().get(p)||{sure:[],doubt:[]},h=histOf(p);
+  const list=w.sure.map(r=>({...r,src:'Parish website',flags:[]}));
+  const days=(a,b)=>Math.abs(new Date(a)-new Date(b))/864e5;
+  const samePost=(a,x)=>a.pk===x.pk&&(a.start===x.start||(a.start&&x.start&&a.start<(x.end||'9999')&&x.start<(a.end||'9999')));
+  (h?h.postings:[]).forEach(x=>{
+    const hit=list.find(r=>r.src!=='Daily record'&&samePost(r,x));
+    if(!x.end){if(hit)hit.flags.push('The directory still lists this posting as current.');return}
+    if(!hit){list.push({designation:x.designation,start:x.start,end:x.end,parish_name:x.parish_name,parish_place:x.parish_place,pk:x.pk,src:'Daily record',flags:[]});return}
+    hit.src='Website and daily record';
+    if(norm(hit.designation)!==norm(x.designation)||(hit.start&&x.start&&days(hit.start,x.start)>31)||(hit.end&&days(hit.end,x.end)>31))
+      hit.flags.push(`Daily record differs: ${x.designation}, ${fmt(x.start)} to ${fmt(x.end)}.`);
+  });
+  /* a doubtful website row already covered by the daily record needs no second mention */
+  const doubt=w.doubt.filter(d=>!list.some(r=>samePost(r,d)));
+  const order=(a,b)=>String(a.start).localeCompare(String(b.start))||String(a.end).localeCompare(String(b.end));
+  return {list:list.sort(order),doubt:doubt.sort(order)};
+}
+function postingItems(L){
+  return `<ul class="tl">${L.map(x=>`<li class="sec"><b>${esc(x.designation||'Designation not recorded')}</b><br>${esc(x.parish_name)}${x.parish_place?', '+esc(x.parish_place):''}
+    <div class="cs">${x.start?fmt(x.start):'Start not recorded'} → ${x.end?fmt(x.end):'end not recorded'} · ${esc(x.src||x.why)}</div>${(x.flags||[]).map(f=>`<div class="cs" style="color:var(--gold)">⚠ Please verify. ${esc(f)}</div>`).join('')}</li>`).join('')}</ul>`;
+}
+function cardPostings(p){
+  if(p.ext)return '';
+  const n=postingHistory(p).list.length;
+  if(!n)return '<div class="cs" style="padding:0 16px 10px">No previous posting found</div>';
+  return `<details class="prev" style="padding:0 16px 10px"><summary style="cursor:pointer">Previous postings (${n})</summary>${postingItems(postingHistory(p).list)}</details>`;
+}
 function prevPostings(p){
-  const h=histOf(p);
-  const L=h?h.postings.filter(x=>x.end).sort((a,b)=>String(b.end).localeCompare(String(a.end))||String(b.start).localeCompare(String(a.start))):[];
-  if(!L.length)return `<h3>Previous postings</h3><div class="cs">${Object.keys(HIST).length?'No earlier posting recorded yet.':'History data is not available.'}</div><p class="note">Transfers are recorded automatically from the daily data, so history builds up over time.</p>`;
-  return `<h3>Previous postings</h3><ul class="tl">${L.map(x=>`<li class="${x.primary?'':'sec'}"><b>${esc(x.designation)}</b><br>${esc(x.parish_name)}${x.parish_place?', '+esc(x.parish_place):''}
-    <div class="cs">${fmt(x.start)} → ${fmt(x.end)}${x.start&&x.end&&spanBetween(x.start,x.end)?' · '+spanBetween(x.start,x.end):''}</div></li>`).join('')}</ul><p class="note">Recorded from daily data; end dates are the next posting's start or the day the change was noticed.</p>`;
+  const {list,doubt}=postingHistory(p);
+  return `<h3>Previous postings</h3>${list.length?postingItems(list):'<div class="cs">No previous posting found.</div>'}
+    ${doubt.length?`<details><summary style="cursor:pointer">Possible matches to verify (${doubt.length})</summary><p class="note">These may belong to another priest with a similar name.</p>${postingItems(doubt)}</details>`:''}
+    <p class="note">Oldest first. From parish websites and daily directory records.</p>`;
 }
 /* true if every part of the name appears in one row of the parish website's table */
 function onSite(f,name){
@@ -546,7 +611,7 @@ function pastPriests(r){
   });
   out.sort((a,b)=>String(b.end).localeCompare(String(a.end)));
   if(!out.length)return '';
-  const nm=n=>esc(n.replace(/^(Fr\.?\s*)+/i,'Fr. '));
+  const nm=n=>esc('Fr. '+disp(n.replace(/^(Fr\.?\s*)+/i,'')));
   return `${FORMER[r.parish_id]?'<p class="note">Recorded from daily updates, not found in the parish website list:</p>':'<h3>Former ministries</h3>'}<ul class="tl">${out.slice(0,15).map(x=>`<li class="sec">${priestByHK.has(x.hk)?`<button class="link" type="button" data-priest="${esc(priestByHK.get(x.hk).uid)}">${nm(x.name)}</button>`:`<b>${nm(x.name)}</b>`}
     <div class="cs">${esc(x.designation)} · ${fmt(x.start)} → ${fmt(x.end)}</div></li>`).join('')}</ul>`;
 }
@@ -555,7 +620,7 @@ function pastPriests(r){
 function priestModal(name){
   const p=name.startsWith('ext:')?extMap.get(name):priestByUid.get(name);if(!p)return;
   const pre=p.unnamed?'':(p.main&&p.main.name_prefix)||'Fr.',ord=fullAge(p.date_of_ordination);
-  $('#dlg-body').innerHTML=`<div class="mh st-${esc(p.stcls||p.status)}">${photo(p.photo,p.name)}<div><h2 id="dlg-title">${esc((pre?pre+' ':'')+p.name)}</h2>
+  $('#dlg-body').innerHTML=`<div class="mh st-${esc(p.stcls||p.status)}">${photo(p.photo,p.name)}<div><h2 id="dlg-title">${esc((pre?pre+' ':'')+disp(p.name))}</h2>
     ${p.nickname?`<div class="nick">“${esc(p.nickname)}”</div>`:''}<div class="row"><span class="badge b-${esc(p.stcls||p.status)}">${esc(p.status)}</span>${p.order?`<span class="badge" style="color:#fff">${esc(p.order)}</span>`:''}</div></div>
     <button class="x" type="button" data-close aria-label="Close">✕</button></div>
   <div class="mb">
@@ -589,7 +654,7 @@ function parishCard(r){
       <div class="cn">${esc(r.parish_name)}</div>
       <div class="ln">${ico('pin')}<span>${esc(r.parish_place)}${r.forane_name!=='—'?' · '+esc(r.forane_name)+' Forane':''}</span></div>
       <div class="row"><span class="badge b-cat">${esc(r.cat)}</span></div>
-      <ul class="pl">${r.priests.length?r.priests.map(p=>{const x=phone(p.mobile);return `<li><span class="who">${esc(p.name_prefix||'Fr.')} ${esc(tidy(p.name))}<br><span class="cs">${esc(p.ministry_designation_name)}</span></span></li>`}).join(''):'<li class="cs">No priest listed</li>'}</ul>
+      <ul class="pl">${r.priests.length?r.priests.map(p=>{const x=phone(p.mobile);return `<li><span class="who">${esc(p.name_prefix||'Fr.')} ${esc(disp(p.name))}<br><span class="cs">${esc(p.ministry_designation_name)}</span></span></li>`}).join(''):'<li class="cs">No priest listed</li>'}</ul>
     </div></button>
     <div class="acts">${ph?numChip(ph,'Office'):''}${r.email?`<a class="act" href="mailto:${esc(tidy(r.email))}">${ico('mail')}Email</a>`:''}${!ph&&!r.email?`<span class="act off">${ico('phone')}No contact</span>`:''}</div>
   </article>`;
@@ -662,7 +727,7 @@ function filteredNative(){
 }
 function nativeCard(g){
   const parts=[['Active','active'],['Retired','retired'],['Demised','demised']].filter(([k])=>g.c[k]).map(([k,l])=>`${g.c[k]} ${l}`).join(' · ');
-  const names=g.list.slice(0,4).map(p=>esc(p.name)).join(', ')+(g.list.length>4?` +${g.list.length-4} more`:'');
+  const names=g.list.slice(0,4).map(p=>esc(disp(p.name))).join(', ')+(g.list.length>4?` +${g.list.length-4} more`:'');
   return `<article class="card"><button class="card-main" type="button" data-native="${esc(g.key)}" aria-label="Open priests from ${esc(g.name)}">
     <div class="vc-w"><div class="vc">${g.list.length}</div></div><div class="cb">
     <div class="cn">${esc(g.name)}</div>
@@ -687,7 +752,7 @@ function nativeModal(key){
     <div class="cs">${esc(g.place)} · home parish of ${g.list.length} ${g.list.length===1?'priest':'priests'}</div></div>
     <button class="x" type="button" data-close aria-label="Close">✕</button></div>
   <div class="mb">${g.pid?`<div class="macts"><button class="act" type="button" data-parish="${esc(g.pid)}">${ico('church')}View parish</button></div>`:''}<ul class="vlist">${g.list.map(p=>{const m=p.main,pre=(m&&m.name_prefix)||'Fr.';return `<li>
-    <button class="link" type="button" data-priest="${esc(p.uid)}">${esc(pre+' '+p.name)}</button> <span class="badge b-${esc(p.stcls||p.status)}">${esc(p.status)}</span>
+    <button class="link" type="button" data-priest="${esc(p.uid)}">${esc(pre+' '+disp(p.name))}</button> <span class="badge b-${esc(p.stcls||p.status)}">${esc(p.status)}</span>
     <div class="cs">${m?`${esc(m.ministry_designation_name)} · ${esc(tidy(m.parish_name))}${m.parish_place?', '+esc(tidy(m.parish_place)):''}`:'No current posting'}${(DATE.exec(p.date_of_ordination||'')||[])[1]?` · Ordained ${(DATE.exec(p.date_of_ordination))[1]}`:''}</div></li>`}).join('')}</ul></div>`;
   openDlg();
 }
@@ -730,7 +795,7 @@ function missionCard(d){
   return `<article class="card"><button class="card-main" type="button" data-mission="${d.k}" aria-label="Open ${esc(d.name)}">
     <div class="vc-w"><div class="vc">${d.list.length}</div></div><div class="cb"><div class="cn">${esc(d.name)}</div>
     ${d.sub?`<div class="ln">${ico('pin')}<span>${esc(d.sub)}</span></div>`:''}<div class="cs">${rs}</div>
-    <div class="vnames">${d.list.slice(0,3).map(e=>esc(e.p.name)).join(', ')}${d.list.length>3?` +${d.list.length-3} more`:''}</div></div></button></article>`;
+    <div class="vnames">${d.list.slice(0,3).map(e=>esc(disp(e.p.name))).join(', ')}${d.list.length>3?` +${d.list.length-3} more`:''}</div></div></button></article>`;
 }
 function renderMissions(){
   const q=norm($('#m-q').value||''),L=MIS.filter(d=>!q||norm([d.name,d.sub,...d.list.map(e=>e.p.name)].join(' ')).includes(q));
@@ -751,7 +816,7 @@ function missionModal(k){
     <div class="cs">${esc(d.sub||(d.kind==='ab'?'Abroad':''))} · ${d.list.length} ${d.list.length===1?'priest':'priests'}</div></div>
     <button class="x" type="button" data-close aria-label="Close">✕</button></div>
   <div class="mb">${d.facts?`<p class="mfacts">${esc(d.facts)}</p>`:''}${d.site?`<div class="macts"><a class="act" href="${esc(d.site)}" target="_blank" rel="noopener">${ico('globe')}Website</a></div>`:''}
-  <ul class="vlist">${d.list.map(({p,m})=>`<li><button class="link" type="button" data-priest="${esc(p.uid)}">${esc((m.name_prefix||'Fr.')+' '+p.name)}</button> <span class="badge b-${esc(p.stcls||p.status)}">${esc(p.status)}</span>
+  <ul class="vlist">${d.list.map(({p,m})=>`<li><button class="link" type="button" data-priest="${esc(p.uid)}">${esc((m.name_prefix||'Fr.')+' '+disp(p.name))}</button> <span class="badge b-${esc(p.stcls||p.status)}">${esc(p.status)}</span>
     <div class="cs">${esc(m.ministry_designation_name||'')}${tidy(m.parish_name)!==d.name?' · '+esc(tidy(m.parish_name)):''}${m.join_date?' · since '+fmt(m.join_date):''}</div></li>`).join('')}</ul></div>`;
   openDlg();
 }
@@ -800,7 +865,7 @@ const isNew=d=>{const x=new Date(d+'T00:00:00');return (Date.now()-x)/864e5<=30&
 function transferTable(L){
   return `<table class="ttable"><thead><tr><th>Date</th><th>Priest</th><th>From</th><th>To</th></tr></thead><tbody>`+L.map(t=>`<tr>
     <td class="td-date" data-l="Date">${fmt(t.date)}${isNew(t.date)?'<span class="newb">New</span>':''}</td>
-    <td data-l="Priest">${t.uid?`<button class="tn" type="button" data-priest="${esc(t.uid)}">${esc(t.name)}</button>`:`<span class="tn">${esc(t.name)}</span>`}</td>
+    <td data-l="Priest">${t.uid?`<button class="tn" type="button" data-priest="${esc(t.uid)}">${esc(disp(t.name))}</button>`:`<span class="tn">${esc(disp(t.name))}</span>`}</td>
     <td data-l="From">${tplace(t.from)}</td><td class="td-to" data-l="To">${tplace(t.to)}</td></tr>`).join('')+`</tbody></table>`;
 }
 function renderTransfers(reset){
@@ -845,7 +910,7 @@ function parishModal(id){
   <div class="mb">
   <div class="macts">${ph?numChip(ph,'Office'):''}${r.email?`<a class="act" href="mailto:${esc(tidy(r.email))}">${ico('mail')}Email</a>`:''}${web?`<a class="act" href="${esc(web)}" target="_blank" rel="noopener">${ico('globe')}Website</a>`:''}<a class="act" href="${esc(maps)}" target="_blank" rel="noopener">${ico('map')}Map</a></div>
   <h3>Priests</h3>
-  ${r.priests.length?`<ul class="tl">${r.priests.map(p=>{const kp=findPriest(p,r),known=!!kp,ek=extKeyFor(p,r),ext=!known&&extMap.has(ek),pp=[phone(p.mobile),phone(p.mobile2)].filter(Boolean),dn=tidy(p.name)?(p.name_prefix||'Fr.')+' '+tidy(p.name):'Name not recorded';return `<li class="${+p.is_primary_ministry?'':'sec'}">
+  ${r.priests.length?`<ul class="tl">${r.priests.map(p=>{const kp=findPriest(p,r),known=!!kp,ek=extKeyFor(p,r),ext=!known&&extMap.has(ek),pp=[phone(p.mobile),phone(p.mobile2)].filter(Boolean),dn=tidy(p.name)?(p.name_prefix||'Fr.')+' '+disp(p.name):'Name not recorded';return `<li class="${+p.is_primary_ministry?'':'sec'}">
     ${known||ext?`<button class="link" type="button" data-priest="${esc(known?kp.uid:ek)}">${esc(dn)}</button>`:`<b>${esc(dn)}</b>`}
     <div class="cs">${esc(p.ministry_designation_name)} · since ${fmt(p.join_date)}${span(p.join_date)?' ('+span(p.join_date)+')':''}</div>
     ${pp.length?`<div class="row">${pp.map(x=>numChip(x)).join('')}</div>`:''}</li>`}).join('')}</ul>`:'<div class="cs">No priest listed.</div>'}
