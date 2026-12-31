@@ -1,0 +1,60 @@
+name: Test Service Team
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install browser
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+      - name: Find the Service Team data feed
+        run: |
+          cat > /tmp/team.py <<'PY'
+          import json
+          from urllib.parse import urlsplit
+          from playwright.sync_api import sync_playwright
+
+          def shape(v, depth=0):
+              """Field names and row counts only: no names, phone numbers or keys are saved."""
+              if isinstance(v, dict):
+                  return {k: shape(x, depth + 1) for k, x in v.items()} if depth < 4 else "object"
+              if isinstance(v, list):
+                  return {"rows": len(v), "fields": shape(v[0], depth + 1) if v else None}
+              return type(v).__name__
+
+          out = []
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              seen = []
+              page.on("response", lambda r: seen.append(r) if r.request.resource_type in ("xhr", "fetch") else None)
+              page.goto("https://ambalapuzhastmarys.archdiocesechry.org/", wait_until="domcontentloaded", timeout=60000)
+              page.wait_for_timeout(30000)
+              for r in seen:
+                  try:
+                      body = shape(r.json())
+                  except Exception:
+                      body = "not JSON"
+                  out.append({"path": urlsplit(r.url).path, "method": r.request.method,
+                              "status": r.status, "shape": body})
+              browser.close()
+          json.dump(out, open("team_test.json", "w"), indent=1)
+          print(json.dumps(out, indent=1))
+          PY
+          python3 /tmp/team.py
+      - name: Save the result
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add team_test.json
+          git commit -m "Service team test"
+          git pull --rebase
+          git push
