@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -505,9 +506,8 @@ function priestCard(p){
       <div class="ln">${ico('brief')}<span>${m?`<b>${esc(m.ministry_designation_name)}</b> · ${esc(tidy(m.parish_name))}${m.parish_place?', '+esc(tidy(m.parish_place)):''}`:'No current posting'}</span></div>
       ${p.ext?'':`<div class="ln">${ico('cake')}<span>Birthday ${fmtDM(p.date_of_birth)}</span></div>
       <div class="ln">${ico('cross')}<span>Ordained ${yr?yr:'—'}${ord!==null?` · ${ord} yrs`:''}</span></div>`}
-      <div class="row"><span class="badge b-${esc(p.stcls||p.status)}">${esc(p.status)}</span>${p.order?`<span class="badge b-gold">${esc(p.order)}</span>`:''}${p.ms.length>1?`<span class="badge b-role">+${p.ms.length-1} more role${p.ms.length>2?'s':''}</span>`:''}</div>
+      <div class="row" style="flex-wrap:wrap"><span class="badge b-${esc(p.stcls||p.status)}">${esc(p.status)}</span>${p.order?`<span class="badge b-gold">${esc(p.order)}</span>`:''}${p.ms.length>1?`<span class="badge b-role">+${p.ms.length-1} more role${p.ms.length>2?'s':''}</span>`:''}${postingTag(p)}</div>
     </div></button>
-    ${cardPostings(p)}
     <div class="acts">${first?p.ph.map(x=>numChip(x)).join(''):`<span class="act off">${ico('phone')}No number</span>`}</div>
   </article>`;
 }
@@ -587,11 +587,9 @@ function postingItems(L){
   return `<ul class="tl">${L.map(x=>`<li class="sec"><b>${esc(x.designation||'Designation not recorded')}</b><br>${esc(x.parish_name)}${x.parish_place?', '+esc(x.parish_place):''}
     <div class="cs">${x.start?fmt(x.start):'Start not recorded'} → ${x.end?fmt(x.end):'end not recorded'} · ${esc(x.src||x.why)}</div>${(x.flags||[]).map(f=>`<div class="cs" style="color:var(--gold)">⚠ Please verify. ${esc(f)}</div>`).join('')}</li>`).join('')}</ul>`;
 }
-function cardPostings(p){
-  if(p.ext)return '';
-  const n=postingHistory(p).list.length;
-  if(!n)return '<div class="cs" style="padding:0 16px 10px">No previous posting found</div>';
-  return `<details class="prev" style="padding:0 16px 10px"><summary style="cursor:pointer">Previous postings (${n})</summary>${postingItems(postingHistory(p).list)}</details>`;
+function postingTag(p){
+  const n=p.ext?0:postingHistory(p).list.length;
+  return n?`<span class="badge b-cat">${n} previous posting${n>1?'s':''}</span>`:'';
 }
 function prevPostings(p){
   const {list,doubt}=postingHistory(p);
