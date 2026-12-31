@@ -1,0 +1,956 @@
+[
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getParishID_domain",
+    "path": "/index.php/Parishwebsite_api/getParishID_domain",
+    "method": "POST",
+    "status": 200,
+    "data": {
+      "success": true,
+      "parish_id": "VmdoZHU2QWg4ZzF5QVp6Z1M0cHJKUT09",
+      "parish_theme": "THEME_1",
+      "parish_name": "St. Mary’s  Church, Ambalapuzha",
+      "api_key": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpZCI6IjYwNiIsInVzZXJfdHlwZSI6IndlYnNpdGUiLCJleHAiOjE3OTg4MjQzNTB9.fTCj5yMP-XZiLY9LsHJNb6qREi_n6JtHjWvAUoyPJBE",
+      "csrfName": "ci_csrf_token",
+      "csrfHash": null
+    }
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/currentparish?parish_id=VmdoZHU2QWg4ZzF5QVp6Z1M0cHJKUT09",
+    "path": "/index.php/Parishwebsite_api/currentparish",
+    "method": "GET",
+    "status": 200,
+    "data": {
+      "address": "St. Mary's Church, Chirakodu, Ambalapuzha P.O; Alappuzha, 688561",
+      "phone": "9633886719",
+      "email": "ambalapuzhapally@gmail.com",
+      "photo": "https://myparish.archeparchybookkeeping.org/resources/606_parish/parish/1781707487.png",
+      "history": "<p>ആലപ്പുഴ ജില്ലയിലെ അമ്പലപ്പുഴ താലൂക്കിൽ അമ്പലപ്പുഴ ക്ഷേത്രത്തിന് 300 മീറ്റർ വടക്കോട്ട് മാറി സ്ഥിതി ചെയ്യുന്ന പരിശുദ്ധ ദൈവ മാതാവിൻറെ നാമത്തിലുള്ള ദൈവാലയം. കരുമാടി St. നിക്കോളാസ് ഇടവകയുടെ വണക്കമാസ പുരയായി രൂപംകൊണ്ട ഈ ദൈവാലയം 2013 ൽ അതിർത്തി തിരിഞ്ഞ കുരിശു പള്ളിയായി മാറ്റപ്പെട്ടു. 128 കുടുംബങ്ങൾ ഉള്ള ഈ ദൈവാലയം ഈ പ്രദേശത്തിന്റെ ആത്മീയ വിളക്കായി പ്രശോഭിക്കുന്നു.</p>\r\n"
+    }
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/image_sliders?parish_id=VmdoZHU2QWg4ZzF5QVp6Z1M0cHJKUT09",
+    "path": "/index.php/Parishwebsite_api/image_sliders",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "banner_image": "1728624664.png",
+        "parish_id": "606"
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/parish_news?parish_id=VmdoZHU2QWg4ZzF5QVp6Z1M0cHJKUT09",
+    "path": "/index.php/Parishwebsite_api/parish_news",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "news_id": "20250419116061",
+        "news_title": "2025 ഏപ്രിൽ 20  അറിയിപ്പുകൾ",
+        "news_description": "<p><p>ഉയർപ്പ്കാലം ഒന്നാം ഞായർ</p>\r\n\r\n<p>2025 ഏപ്രിൽ 20</p>\r\n\r\n<p>അറിയിപ്പുകൾ</p>\r\n\r\n<p>1. ഈയാഴ്ച പള്ളിയും പരിസരവും വൃത്തിയാക്കിയ സെന്&zwj;റ് ജോസഫ് കൂട്ടായ്മയ്ക്ക് പ്രത്യേകം നന്ദി അറിയിക്കുന്നു. ????????????????????????&nbsp; അടുത്തയാഴ്ച സെന്&zwj;റ്&nbsp; മേരീസ് കൂട്ടായ്മ: ബൈബിൾ വായന, Cleaning</p>\r\n\r\n<p>2. സ്തോത്രക്കാഴ്ച:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; /-&nbsp;</p>\r\n\r\n<p>3. ഈ ജൂബിലി വർഷത്തിൽ നമ്മുടെ ഇടവകയിൽ ഒരാൾക്ക് വീട് വച്ചു കൊടുക്കുവാൻ ആഗ്രഹിക്കുന്നു. ആരെങ്കിലും മൂന്ന് സെന്&zwj;റ് സ്ഥലം തന്നാൽ ഉപകാരമായിരുന്നു.</p>\r\n\r\n<p>4. പെസഹ വ്യാഴത്തിന് കാലു കഴുകാൻ തയ്യാറായ സോണി പുത്തൻപുര, അനിൽ രണ്ടുതൈക്കൽ, അരുൺ അനിതാഭവനം, റോബിൻ വലിയപറമ്പ്, അനീഷ് ആന്&zwj;റണി പീടിയേക്കൽ, വർഗീസ് അറക്കപ്പറമ്പ്, ബ്ലെസ്സൻ കെ. ജോസഫ് കുമരങ്കരിപ്പറമ്പ്, എബിൻ മാത്യു പുതുപ്പറമ്പ്, പോൾ ക്രിസ് വില്ല, അലോഷ്യസ് വെളിത്തേടത്ത്പറമ്പ്, ജോയി കുര്യാക്കോസ് മാളിയേക്കൽ, എബിൻ സെബാസ്റ്റ്യൻ കാളശ്ശേരി. എല്ലാവർക്കും നന്ദി.</p>\r\n\r\n<p>5. ഏപ്രിൽ 27 ഞായറാഴ്ച പൊതുയോഗം ഉണ്ടായിരിക്കുന്നതാണ്, അടുത്ത ഞായറാഴ്ച അജണ്ട: വാർഷിക കണക്ക്.</p>\r\n\r\n<p>6. കുട്ടികൾ അവധിക്കാലം ഈശോയോട് ഒപ്പം.</p>\r\n\r\n<p>7. പീഡാനുഭവ ആഴ്ചയിൽ എല്ലാ കാര്യങ്ങളും കൃത്യമായി ക്രമീകരിക്കാൻ സഹായിച്ച എല്ലാവർക്കും നന്ദി. കഴിഞ്ഞ ശനിയാഴ്ച പള്ളിയും പരിസരവും വൃത്തിയാക്കിയവർ, ഓരോ ദിവസങ്ങളിലും കാര്യങ്ങൾ മനോഹരമാക്കാൻ സഹായിച്ച കൂട്ടായ്മ ലീഡേഴ്സ്, അംഗങ്ങൾ, ദുഃഖവെള്ളിയാഴ്ച കുരിശിന്&zwj;റെ വഴിക്ക് വേണ്ട ക്രമീകരണങ്ങൾ ചെയ്ത സണ്ണി ചേട്ടൻ, ഈ ദിവസങ്ങളിലെ മൊത്തം കാര്യങ്ങൾക്ക് നേതൃത്വം കൊടുത്ത കൺവീനർ സാംസൺ ചേട്ടൻ, നോമ്പുകാലത്ത് മുഴുവനും പ്രത്യേകമായി ദുഃഖവെള്ളിയാഴ്ച കുരിശിന്&zwj;റെ വഴി പ്രാർത്ഥന ചൊല്ലി മനോഹരമാക്കിയ റെജി ചേട്ടൻ, വെള്ളം, മുട്ട തയ്യാറാക്കിയ യുവജനങ്ങൾ, വേണ്ട സൗകര്യങ്ങൾ ചെയ്തു കൊടുക്കാൻ നമുക്ക് സാധിച്ചില്ലെങ്കിൽ പോലും നമ്മുടെ ദൈവാരാധന മനോഹരമാക്കാൻ എപ്പോഴും നമ്മളെ സഹായിക്കുന്ന നമ്മുടെ ഗായകസംഘം, ദൈവാരാധനയും അൾത്താരയും ആയി ബന്ധപ്പെട്ട എല്ലാ കാര്യങ്ങളും ക്രമീകരിക്കുന്ന നമ്മുടെ കപ്പിയാരച്ചൻ ഷിബു ചേട്ടൻ, ജിന്റോ, കുർബാനയ്ക്ക് കൂടുന്ന നമ്മുടെ കുഞ്ഞുങ്ങളും യുവജനങ്ങളും, ഇന്ന് നമുക്കായി കാപ്പി തയ്യാറാക്കുന്ന ടീം ഇമ്മാനുവൽ, കണക്കുകളെല്ലാം കൃത്യമായി എഴുതി സൂക്ഷിക്കുന്ന കണക്കൻ ബാബുച്ചേട്ടൻ, എല്ലാ കാര്യങ്ങൾക്കും നേതൃത്വം കൊടുത്ത് നമ്മളെ സഹായിക്കുന്ന കൈകാരന്മാർ, എല്ലാവർക്കും നന്ദി.</p>\r\n\r\n<p>8. വിശ്വാസ ഉത്സവത്തിന്&nbsp;എത്താത്തവർ.</p>\r\n\r\n<p>9. അടുത്ത ഞായറാഴ്ച പുതുഞായർ. രാവിലെ 6:45ന് സപ്ര, പരിശുദ്ധ കുർബാന, പൊതുയോഗം.</p>\r\n\r\n<p>സൺഡേസ്കൂൾ ഇല്ലാത്തതുകൊണ്ട് ഇനിയുള്ള ഞായറാഴ്ചകളിൽ ഒരു കുർബാന ഉണ്ടായിരിക്കുകയുള്ളൂ.&nbsp; അത് 6:45ന് സപ്ര, പരിശുദ്ധ&nbsp;കുർബാന.</p>\r\n</p>",
+        "news_postdate": "2025-04-19",
+        "news_filepath": "https://myparish.archeparchybookkeeping.org/resources/images/news_image.jpg"
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/service_team?parish_id=VmdoZHU2QWg4ZzF5QVp6Z1M0cHJKUT09",
+    "path": "/index.php/Parishwebsite_api/service_team",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "fullname": "Fr. Plamparambil Varghese",
+        "position": "Vicar",
+        "photo": "https://myparish.archeparchybookkeeping.org/./uploaded/priestimages/1552046921.jpg",
+        "mobile": "8281787122"
+      },
+      {
+        "fullname": "Babu M",
+        "position": "Kanakkan",
+        "photo": "https://myparish.archeparchybookkeeping.org/resources/606_parish/member_image/1652283009image_cropper_1652282998293.jpg",
+        "mobile": "9446397925"
+      },
+      {
+        "fullname": "Rajeev Vargheese",
+        "position": "Kaikaran",
+        "photo": "https://myparish.archeparchybookkeeping.org/resources/606_parish/member_image/1652342268image_cropper_1652342234287.jpg",
+        "mobile": ""
+      },
+      {
+        "fullname": "Sunoj Mathew",
+        "position": "Parish Council Secretary ",
+        "photo": "https://myparish.archeparchybookkeeping.org/resources/606_parish/member_image/1652685744image_cropper_1652685712684.jpg",
+        "mobile": ""
+      },
+      {
+        "fullname": "Shibu Jacob",
+        "position": "Kappiyarachan",
+        "photo": "https://myparish.archeparchybookkeeping.org/resources/images/noimg.png",
+        "mobile": "9656103655"
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/get_parish_calender_details?parish_id=VmdoZHU2QWg4ZzF5QVp6Z1M0cHJKUT09",
+    "path": "/index.php/Parishwebsite_api/get_parish_calender_details",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "id": "20261219116064",
+        "date": "2026-12-31",
+        "name": "Sapra, Holy Qurbana",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Thursday"
+      },
+      {
+        "id": "20261219116065",
+        "date": "2027-01-01",
+        "name": "Sapra, Holy Qurbana",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Friday"
+      },
+      {
+        "id": "20261219116066",
+        "date": "2027-01-02",
+        "name": "Sapra, Holy Qurbana",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Saturday"
+      },
+      {
+        "id": "20261219116061",
+        "date": "2027-01-04",
+        "name": "Sapra, Holy Qurbana",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Monday"
+      },
+      {
+        "id": "20261219116062",
+        "date": "2027-01-05",
+        "name": "  സപ്രാ ,വി.കുർബാന ,വി.അൽഫോൻസാമ്മയുടെ മദ്യസ്ഥപ്രാത്ഥന ",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Tuesday"
+      },
+      {
+        "id": "20261219116063",
+        "date": "2027-01-06",
+        "name": "സപ്രാ ,വി.കുർബാന,പ.കന്യാമറിയത്തിന്റെ മദ്യസ്ഥപ്രാത്ഥന.",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Wednesday"
+      },
+      {
+        "id": "20261219116064",
+        "date": "2027-01-07",
+        "name": "Sapra, Holy Qurbana",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Thursday"
+      },
+      {
+        "id": "20261219116065",
+        "date": "2027-01-08",
+        "name": "Sapra, Holy Qurbana",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Friday"
+      },
+      {
+        "id": "20261219116066",
+        "date": "2027-01-09",
+        "name": "Sapra, Holy Qurbana",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Saturday"
+      },
+      {
+        "id": "20261219116061",
+        "date": "2027-01-11",
+        "name": "Sapra, Holy Qurbana",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Monday"
+      },
+      {
+        "id": "20261219116062",
+        "date": "2027-01-12",
+        "name": "  സപ്രാ ,വി.കുർബാന ,വി.അൽഫോൻസാമ്മയുടെ മദ്യസ്ഥപ്രാത്ഥന ",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Tuesday"
+      },
+      {
+        "id": "20261219116063",
+        "date": "2027-01-13",
+        "name": "സപ്രാ ,വി.കുർബാന,പ.കന്യാമറിയത്തിന്റെ മദ്യസ്ഥപ്രാത്ഥന.",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Wednesday"
+      },
+      {
+        "id": "20261219116064",
+        "date": "2027-01-14",
+        "name": "Sapra, Holy Qurbana",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Thursday"
+      },
+      {
+        "id": "20261219116065",
+        "date": "2027-01-15",
+        "name": "Sapra, Holy Qurbana",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Friday"
+      },
+      {
+        "id": "20261219116066",
+        "date": "2027-01-16",
+        "name": "Sapra, Holy Qurbana",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Saturday"
+      },
+      {
+        "id": "20261219116061",
+        "date": "2027-01-18",
+        "name": "Sapra, Holy Qurbana",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Monday"
+      },
+      {
+        "id": "20261219116062",
+        "date": "2027-01-19",
+        "name": "  സപ്രാ ,വി.കുർബാന ,വി.അൽഫോൻസാമ്മയുടെ മദ്യസ്ഥപ്രാത്ഥന ",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Tuesday"
+      },
+      {
+        "id": "20261219116063",
+        "date": "2027-01-20",
+        "name": "സപ്രാ ,വി.കുർബാന,പ.കന്യാമറിയത്തിന്റെ മദ്യസ്ഥപ്രാത്ഥന.",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Wednesday"
+      },
+      {
+        "id": "20261219116064",
+        "date": "2027-01-21",
+        "name": "Sapra, Holy Qurbana",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Thursday"
+      },
+      {
+        "id": "20261219116065",
+        "date": "2027-01-22",
+        "name": "Sapra, Holy Qurbana",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Friday"
+      },
+      {
+        "id": "20261219116066",
+        "date": "2027-01-23",
+        "name": "Sapra, Holy Qurbana",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Saturday"
+      },
+      {
+        "id": "20261219116061",
+        "date": "2027-01-25",
+        "name": "Sapra, Holy Qurbana",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Monday"
+      },
+      {
+        "id": "20261219116062",
+        "date": "2027-01-26",
+        "name": "  സപ്രാ ,വി.കുർബാന ,വി.അൽഫോൻസാമ്മയുടെ മദ്യസ്ഥപ്രാത്ഥന ",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Tuesday"
+      },
+      {
+        "id": "20261219116063",
+        "date": "2027-01-27",
+        "name": "സപ്രാ ,വി.കുർബാന,പ.കന്യാമറിയത്തിന്റെ മദ്യസ്ഥപ്രാത്ഥന.",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Wednesday"
+      },
+      {
+        "id": "20261219116064",
+        "date": "2027-01-28",
+        "name": "Sapra, Holy Qurbana",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Thursday"
+      },
+      {
+        "id": "20261219116065",
+        "date": "2027-01-29",
+        "name": "Sapra, Holy Qurbana",
+        "type": "birthday",
+        "start_time": "Start Time : 05:55 AM",
+        "end_time": "",
+        "description": "Friday"
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/prayerheader",
+    "path": "/index.php/Parishwebsite_api/prayerheader",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "prayer_header_id": "NHZwYjd1akswNUVSMm9FZXhEWTVVdz09",
+        "prayer_title": "മദ്ധ്യസ്ഥ പ്രാർത്ഥനകൾ"
+      },
+      {
+        "prayer_header_id": "cmsra2MzdUhNVU9GUzVPNlFaa3ZJUT09",
+        "prayer_title": "പ്രാർത്ഥനകൾ"
+      },
+      {
+        "prayer_header_id": "TEttdnRoVlREZVEwMlZyQjBxT0JCdz09",
+        "prayer_title": "വേദപാഠം"
+      },
+      {
+        "prayer_header_id": "SitpMC9GYTRVOSt6R1lnOW1qRDYzZz09",
+        "prayer_title": "കുരിശിന്റെ വഴി"
+      },
+      {
+        "prayer_header_id": "V3R3Yk5rY1dkUk1FZ3Q4NC81OHltUT09",
+        "prayer_title": "ജപങ്ങൾ"
+      },
+      {
+        "prayer_header_id": "MXY4cjhsTGNTYnhiY2V0Vlo3Y0RZZz09",
+        "prayer_title": "ജപമാല"
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/currentparishcalendar?parish_id=VmdoZHU2QWg4ZzF5QVp6Z1M0cHJKUT09",
+    "path": "/index.php/Parishwebsite_api/currentparishcalendar",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "timing_id": "20261219116064",
+        "day": "Thursday",
+        "title": "Sapra, Holy Qurbana",
+        "start_time": "05:55 AM",
+        "parish_id": "VmdoZHU2QWg4ZzF5QVp6Z1M0cHJKUT09",
+        "timing_status": "Active",
+        "synchronization_status": "NO",
+        "status": "completed"
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/currentparish?parish_id=VmdoZHU2QWg4ZzF5QVp6Z1M0cHJKUT09",
+    "path": "/index.php/Parishwebsite_api/currentparish",
+    "method": "GET",
+    "status": 200,
+    "data": {
+      "address": "St. Mary's Church, Chirakodu, Ambalapuzha P.O; Alappuzha, 688561",
+      "phone": "9633886719",
+      "email": "ambalapuzhapally@gmail.com",
+      "photo": "https://myparish.archeparchybookkeeping.org/resources/606_parish/parish/1781707487.png",
+      "history": "<p>ആലപ്പുഴ ജില്ലയിലെ അമ്പലപ്പുഴ താലൂക്കിൽ അമ്പലപ്പുഴ ക്ഷേത്രത്തിന് 300 മീറ്റർ വടക്കോട്ട് മാറി സ്ഥിതി ചെയ്യുന്ന പരിശുദ്ധ ദൈവ മാതാവിൻറെ നാമത്തിലുള്ള ദൈവാലയം. കരുമാടി St. നിക്കോളാസ് ഇടവകയുടെ വണക്കമാസ പുരയായി രൂപംകൊണ്ട ഈ ദൈവാലയം 2013 ൽ അതിർത്തി തിരിഞ്ഞ കുരിശു പള്ളിയായി മാറ്റപ്പെട്ടു. 128 കുടുംബങ്ങൾ ഉള്ള ഈ ദൈവാലയം ഈ പ്രദേശത്തിന്റെ ആത്മീയ വിളക്കായി പ്രശോഭിക്കുന്നു.</p>\r\n"
+    }
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getwedding_notifications?parish_id=VmdoZHU2QWg4ZzF5QVp6Z1M0cHJKUT09",
+    "path": "/index.php/Parishwebsite_api/getwedding_notifications",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "groom_official_name": "Tom Varghese",
+        "bride_official_name": "Shinimol",
+        "groom_house_name": " Pushpathil",
+        "m_label": "January 03"
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getparish_summary?parish_id=VmdoZHU2QWg4ZzF5QVp6Z1M0cHJKUT09",
+    "path": "/index.php/Parishwebsite_api/getparish_summary",
+    "method": "GET",
+    "status": 200,
+    "data": {
+      "wards": 1,
+      "koottayma": 6,
+      "families": 116,
+      "members": 504
+    }
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getbirtday_notifications?parish_id=VmdoZHU2QWg4ZzF5QVp6Z1M0cHJKUT09",
+    "path": "/index.php/Parishwebsite_api/getbirtday_notifications",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "officialname": "Angela Joseph",
+        "family_name": " Nalpathil",
+        "dob_label": "December 31"
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/currentparish?parish_id=VmdoZHU2QWg4ZzF5QVp6Z1M0cHJKUT09",
+    "path": "/index.php/Parishwebsite_api/currentparish",
+    "method": "GET",
+    "status": 200,
+    "data": {
+      "address": "St. Mary's Church, Chirakodu, Ambalapuzha P.O; Alappuzha, 688561",
+      "phone": "9633886719",
+      "email": "ambalapuzhapally@gmail.com",
+      "photo": "https://myparish.archeparchybookkeeping.org/resources/606_parish/parish/1781707487.png",
+      "history": "<p>ആലപ്പുഴ ജില്ലയിലെ അമ്പലപ്പുഴ താലൂക്കിൽ അമ്പലപ്പുഴ ക്ഷേത്രത്തിന് 300 മീറ്റർ വടക്കോട്ട് മാറി സ്ഥിതി ചെയ്യുന്ന പരിശുദ്ധ ദൈവ മാതാവിൻറെ നാമത്തിലുള്ള ദൈവാലയം. കരുമാടി St. നിക്കോളാസ് ഇടവകയുടെ വണക്കമാസ പുരയായി രൂപംകൊണ്ട ഈ ദൈവാലയം 2013 ൽ അതിർത്തി തിരിഞ്ഞ കുരിശു പള്ളിയായി മാറ്റപ്പെട്ടു. 128 കുടുംബങ്ങൾ ഉള്ള ഈ ദൈവാലയം ഈ പ്രദേശത്തിന്റെ ആത്മീയ വിളക്കായി പ്രശോഭിക്കുന്നു.</p>\r\n"
+    }
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  },
+  {
+    "url": "https://myparish.archeparchybookkeeping.org/index.php/Parishwebsite_api/getliturgical_calender?start_date=2026-12-31",
+    "path": "/index.php/Parishwebsite_api/getliturgical_calender",
+    "method": "GET",
+    "status": 200,
+    "data": [
+      {
+        "liturgical_calender_id": "0",
+        "date": "2026-12-31",
+        "important_day": null,
+        "gospel_reading": "മത്താ 4:12-17",
+        "epistle_reading": "ശ്ലീഹ. നട. 3:20-26",
+        "books_of_prophet_reading": null,
+        "first_reading": null,
+        "important_others": null
+      }
+    ]
+  }
+]
