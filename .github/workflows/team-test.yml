@@ -44,7 +44,7 @@ jobs:
               )
 
               page.goto(
-                  "https://ambalapuzhastmarys.archdiocesechry.org/",
+                  "https://punnamadastmarys.archdiocesechry.org/",
                   wait_until="domcontentloaded",
                   timeout=60000
               )
