@@ -577,7 +577,7 @@ function postingHistory(p){
   /* a doubtful website row already covered by the daily record needs no second mention */
   const doubt=w.doubt.filter(d=>!list.some(r=>samePost(r,d)));
   const order=(a,b)=>String(a.start).localeCompare(String(b.start))||String(a.end).localeCompare(String(b.end));
-  return {list:list.sort(order),doubt:doubt.sort(order)};
+  return {list:list.sort(order).reverse(),doubt:doubt.sort(order).reverse()};
 }
 function postingItems(L){
   return `<ul class="tl">${L.map(x=>`<li class="sec"><b>${esc(x.designation||'Designation not recorded')}</b><br>${esc(x.parish_name)}${x.parish_place?', '+esc(x.parish_place):''}
@@ -593,7 +593,7 @@ function prevPostings(p){
   const {list,doubt}=postingHistory(p);
   return `<h3>Previous postings</h3>${list.length?postingItems(list):'<div class="cs">No previous posting found.</div>'}
     ${doubt.length?`<details><summary style="cursor:pointer">Possible matches to verify (${doubt.length})</summary><p class="note">These may belong to another priest with a similar name.</p>${postingItems(doubt)}</details>`:''}
-    <p class="note">Oldest first. From parish websites and daily directory records.</p>`;
+    <p class="note">Newest first. From parish websites and daily directory records.</p>`;
 }
 /* true if every part of the name appears in one row of the parish website's table */
 function onSite(f,name){
