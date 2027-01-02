@@ -476,7 +476,18 @@ function findPriest(q,r){
 }
 const extKeyFor=(q,r)=>{const nm=tidy(q.name);return nm?'ext:'+(q.arch_priest_id||norm(nm)):'ext:blank:'+r.parish_id+'-'+norm((q.ministry_designation_name||'')+(q.join_date||''))};
 const ORDER=/\b(OFM(?:\s*Conv\.?|\s*Cap\.?)?|[A-Z]{2,6})\b/;
-const histOf=p=>HIST[`${p.date_of_birth}|${p.date_of_ordination}`]||null;
+/* history is filed by birth + ordination date; two priests can share both, so the name decides */
+const histOf=p=>HIST[p.hk]||null;
+function linkHistory(){
+  const base=p=>`${p.date_of_birth}|${p.date_of_ordination}`,keys=new Map(),shared=new Map();
+  Object.keys(HIST).forEach(k=>{const b=k.split('#')[0];(keys.get(b)||keys.set(b,[]).get(b)).push(k)});
+  PR.forEach(p=>shared.set(base(p),(shared.get(base(p))||0)+1));
+  PR.forEach(p=>{const b=base(p),L=(keys.get(b)||[]).sort((x,y)=>x.length-y.length);
+    /* a changed name spelling is still accepted when only one priest has these dates */
+    p.hk=L.find(k=>norm(HIST[k].name)===norm(p.name))||(shared.get(b)===1&&HIST[b]?b:'');
+    if(p.hk)priestByHK.set(p.hk,p);
+  });
+}
 const uniq=a=>[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y));
 const fill=(sel,v)=>{$(sel).insertAdjacentHTML('beforeend',v.map(x=>`<option>${esc(x)}</option>`).join(''))};
 
@@ -501,7 +512,7 @@ async function load(){
   try{const f=await fetch('former.json',{cache:'no-cache'});if(f.ok)FORMER=(await f.json()).parishes||{};Object.entries(FORMER).forEach(([k,v])=>v.id=k)}catch(e){}
   try{const h=await fetch('history.json',{cache:'no-cache'});if(h.ok){const hj=await h.json();HIST=hj.priests||{};HUPD=hj.updated||''}}catch(e){}
   PA.forEach(r=>parishByKey.set(norm(r.parish_name+r.parish_place),r));
-  PR.forEach((p,i)=>{p.uid='p'+i;priestByUid.set(p.uid,p);priestByHK.set(`${p.date_of_birth}|${p.date_of_ordination}`,p);
+  PR.forEach((p,i)=>{p.uid='p'+i;priestByUid.set(p.uid,p);
     const nk=norm(p.name);(priestByName.get(nk)||priestByName.set(nk,[]).get(nk)).push(p);
     p.ms=p.current_ministry.map(m=>({...m,parish:parishByKey.get(norm(m.parish_name+m.parish_place))||null}))
       .sort((x,y)=>(+y.is_primary_ministry)-(+x.is_primary_ministry)||String(y.join_date).localeCompare(String(x.join_date)));
@@ -523,7 +534,7 @@ async function load(){
     e.main=e.ms[0];e.forane=e.main.parish?e.main.parish.forane_name:'';e.ph=phones(e);
     e.blob=norm([e.name,e.mobile,e.mobile2,e.order,...e.ms.flatMap(m=>[m.parish_name,m.parish_place,m.ministry_designation_name])].join(' '))});
   EXT.sort((a,b)=>(a.unnamed-b.unnamed)||a.name.localeCompare(b.name));
-  buildNative();renderNative();initTransfers();initMissions();
+  linkHistory();buildNative();renderNative();initTransfers();initMissions();
   $('#n-priests').textContent=PR.length;$('#n-parishes').textContent=PA.length;$('#n-native').textContent=NAT.length;
   $('#stamp').textContent=PR.length+' priests · '+PA.length+' parishes & stations';
   fill('#p-role',uniq(PR.flatMap(p=>p.ms.map(m=>m.ministry_designation_name))));
@@ -940,7 +951,7 @@ function buildTransfers(){
     });
   });
   /* a change already visible in the live directory data but not yet in history.json (history is refreshed once a day) */
-  PR.forEach(p=>{const h=HIST[`${p.date_of_birth}|${p.date_of_ordination}`];if(!h)return;
+  PR.forEach(p=>{const h=histOf(p);if(!h)return;
     const hp=h.postings||[],pid=m=>norm(tidy(m.parish_name)+tidy(m.parish_place));
     (p.ms||[]).forEach(m=>{const lim=HUPD?new Date(new Date(HUPD+'T00:00:00')-30*864e5).toISOString().slice(0,10):'9999';
       if(!m.join_date||m.join_date<lim||hp.some(x=>norm(tidy(x.parish_name)+tidy(x.parish_place))===pid(m)&&x.join_date===m.join_date))return;
@@ -951,7 +962,7 @@ function buildTransfers(){
   const recent=new Date(Date.now()-400*864e5).toISOString().slice(0,10);
   PR.forEach(p=>{
     const doo=String(p.date_of_ordination||'');if(p.ext||doo<recent)return;
-    const h=HIST[`${p.date_of_birth}|${p.date_of_ordination}`];
+    const h=histOf(p);
     const all=[...((h&&h.postings)||[]).map(x=>({date:x.start,n:x.parish_name,pl:x.parish_place,d:x.designation})),
       ...(p.ms||[]).map(m=>({date:m.join_date,n:m.parish_name,pl:m.parish_place,d:m.ministry_designation_name}))].filter(x=>x.date&&x.date>=doo);
     const first=all.reduce((a,x)=>!a||x.date<a?x.date:a,'');
