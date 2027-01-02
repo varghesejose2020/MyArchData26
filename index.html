@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -215,6 +214,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(4
 .grid{align-items:start}
 /* on mid-size screens the tab row scrolls sideways instead of widening the page */
 @media (min-width:521px){.tabs{overflow-x:auto;scrollbar-width:none}}
+/* crop tall portraits from the bottom, so heads are not cut off */
+img.ph{object-position:50% 0}
 </style>
 </head>
 <body>
@@ -897,7 +898,7 @@ function initTransfers(){
 let trLatest='';
 function markTransfersSeen(){try{if(trLatest)localStorage.setItem('trSeen',trLatest)}catch(e){}const d=$('#tdot');if(d)d.hidden=true}
 /* small picture beside a former priest's name; removed if it fails to load */
-function formerPhoto(f,n){const u=(f.photos||[])[n];return /^https:/.test(u||'')&&!/default_icon/.test(u)?`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()" style="width:36px;height:36px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px">`:''}
+function formerPhoto(f,n){const u=(f.photos||[])[n];return /^https:/.test(u||'')&&!/default_icon/.test(u)?`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()" style="width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:50% 0;vertical-align:middle;margin-right:8px">`:''}
 function formerList(r){
   const f=FORMER[r.parish_id];if(!f)return '';
   return `<h3>Former ministries</h3>`+f.tables.map(t=>`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">${t.map((row,i)=>`<tr>${row.map((c,j)=>`<${i?'td':'th'} style="text-align:left;vertical-align:top;padding:6px 8px 6px 0;border-bottom:1px solid var(--line)">${i&&!j?formerPhoto(f,i-1):''}${esc(c)}</${i?'td':'th'}>`).join('')}</tr>`).join('')}</table></div>`).join('')+`<p class="note">From the <a href="${esc(f.url)}" target="_blank" rel="noopener">parish website</a>, fetched ${fmt(f.fetched)}.</p>`;
