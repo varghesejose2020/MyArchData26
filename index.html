@@ -898,7 +898,7 @@ function initTransfers(){
 let trLatest='';
 function markTransfersSeen(){try{if(trLatest)localStorage.setItem('trSeen',trLatest)}catch(e){}const d=$('#tdot');if(d)d.hidden=true}
 /* small picture beside a former priest's name; removed if it fails to load */
-function formerPhoto(f,n){const u=(f.photos||[])[n];return /^https:/.test(u||'')&&!/default_icon/.test(u)?`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()" style="width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:50% 0;vertical-align:middle;margin-right:8px">`:''}
+function formerPhoto(f,n){const u=(f.photos||[])[n];return /^https:/.test(u||'')&&!/default_icon/.test(u)?`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()" style="width:36px;height:36px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px">`:''}
 /* the directory priest a website row refers to, or null if that is not certain enough.
    Same photo with a shared name word, or else the only priest with exactly that name; never dated before ordination. */
 let LINK=null;
@@ -944,7 +944,7 @@ function formerModal(key){
   const url=(all.find(a=>a.k&&a.k===only)||{}).url;
   $('#dlg-body').innerHTML=`<div class="mh">${photo(url||'',row0[0])}<div><h2 id="dlg-title">${esc(row0[0])}</h2><div class="cs">No directory profile linked</div></div>
     <button class="x" type="button" data-close aria-label="Close">✕</button></div>
-  <div class="mb"><div class="macts"><button class="act" type="button" data-parish="${esc(id)}">← ${esc(tidy(f0.place))} parish</button></div>
+  <div class="mb"><div class="macts"><button class="act" type="button" data-close>← Back</button></div>
   <h3>Parish postings (${list.length})</h3>${postingItems(list.sort(order))}
   ${other.length?`<details><summary style="cursor:pointer">Others with this name (${other.length})</summary><p class="note">These may be a different priest.</p>${postingItems(other.sort(order))}</details>`:''}
   <p class="note">Newest first, from parish websites.</p></div>`;
@@ -982,9 +982,20 @@ function parishModal(id){
 const dlg=$('#dlg');
 function openDlg(){if(!dlg.open)dlg.showModal();dlg.querySelector('.mb')?.scrollTo(0,0)}
 dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close()});
+/* covers the close button, a tap outside, Esc and the phone's back button */
+const dlgBack=[];
+dlg.addEventListener('close',()=>{
+  const prev=dlgBack.pop();if(!prev)return;
+  $('#dlg-body').replaceChildren(...prev.nodes);
+  dlg.showModal();
+  const mb=dlg.querySelector('.mb');if(mb)mb.scrollTop=prev.top;
+});
 document.addEventListener('click',e=>{
   if(e.target.closest('a[href]'))return;                 // real links (call, WhatsApp, email) must work normally
   const pr=e.target.closest('[data-priest]'),pa=e.target.closest('[data-parish]'),nv=e.target.closest('[data-native]'),mi=e.target.closest('[data-mission]'),fm=e.target.closest('[data-former]');
+  if(!(pr||pa||nv||mi||fm))return;
+  if(!dlg.open)dlgBack.length=0;                          // opened from the page: nothing to go back to
+  else if(dlg.contains(e.target))dlgBack.push({nodes:[...$('#dlg-body').childNodes],top:dlg.querySelector('.mb')?.scrollTop||0});
   if(pr)priestModal(pr.dataset.priest);else if(pa)parishModal(pa.dataset.parish);else if(nv)nativeModal(nv.dataset.native);else if(mi)missionModal(mi.dataset.mission);else if(fm)formerModal(fm.dataset.former);
 });
 function showTab(t,push){
