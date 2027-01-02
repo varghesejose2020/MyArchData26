@@ -254,7 +254,7 @@ img.ph{object-position:50% 0}
   <div class="wrap tabs" role="tablist">
     <button class="tab" role="tab" id="tab-priests" aria-controls="panel-priests" aria-selected="true" data-tab="priests"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Priests <span class="n" id="n-priests">…</span></button>
     <button class="tab" role="tab" id="tab-parishes" aria-controls="panel-parishes" aria-selected="false" data-tab="parishes"><svg class="i" aria-hidden="true"><use href="#i-church"/></svg>Parishes <span class="n" id="n-parishes">…</span></button>
-    <button class="tab" role="tab" id="tab-transfers" aria-controls="panel-transfers" aria-selected="false" data-tab="transfers"><svg class="i" aria-hidden="true"><use href="#i-church"/></svg>Transfers <span class="n" id="n-transfers">…</span><span class="tdot" id="tdot" hidden aria-live="polite"></span></button>
+    <button class="tab" role="tab" id="tab-transfers" aria-controls="panel-transfers" aria-selected="false" data-tab="transfers"><svg class="i" aria-hidden="true"><use href="#i-church"/></svg>Transfers &amp; appointments <span class="n" id="n-transfers">…</span><span class="tdot" id="tdot" hidden aria-live="polite"></span></button>
     <button class="tab" role="tab" id="tab-missions" aria-controls="panel-missions" aria-selected="false" data-tab="missions"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg>Missions <span class="n" id="n-missions">…</span></button>
     <button class="tab" role="tab" id="tab-native" aria-controls="panel-native" aria-selected="false" data-tab="native"><svg class="i" aria-hidden="true"><use href="#i-cross"/></svg>Vocations <span class="n" id="n-native">…</span></button>
   </div>
@@ -851,6 +851,17 @@ function buildTransfers(){
       const prev=hp.filter(x=>x.current&&norm(tidy(x.parish_name)+tidy(x.parish_place))!==pid(m)).sort((a,b)=>String(b.start).localeCompare(String(a.start)))[0];
       if(!prev)return;const id=p.uid+'|'+m.join_date+'|'+pid(m);if(seen.has(id))return;seen.add(id);
       TR.push({date:m.join_date,name:p.name,uid:p.uid,live:true,from:{n:tidy(prev.parish_name),pl:tidy(prev.parish_place),d:prev.designation},to:{n:tidy(m.parish_name),pl:tidy(m.parish_place),d:m.ministry_designation_name}})})});
+  /* first appointment of a recently ordained priest: it has no earlier posting to move from */
+  const recent=new Date(Date.now()-400*864e5).toISOString().slice(0,10);
+  PR.forEach(p=>{
+    const doo=String(p.date_of_ordination||'');if(p.ext||doo<recent)return;
+    const h=HIST[`${p.date_of_birth}|${p.date_of_ordination}`];
+    const all=[...((h&&h.postings)||[]).map(x=>({date:x.start,n:x.parish_name,pl:x.parish_place,d:x.designation})),
+      ...(p.ms||[]).map(m=>({date:m.join_date,n:m.parish_name,pl:m.parish_place,d:m.ministry_designation_name}))].filter(x=>x.date&&x.date>=doo);
+    const first=all.reduce((a,x)=>!a||x.date<a?x.date:a,'');
+    all.filter(x=>x.date===first).forEach(x=>TR.push({date:first,name:p.name,uid:p.uid,status:p.status,
+      from:{n:'First appointment',pl:'',d:'Newly ordained'},to:{n:tidy(x.n),pl:tidy(x.pl),d:x.d}}));
+  });
   const YR=String(new Date().getFullYear());TR=TR.filter(t=>t.date.startsWith(YR));   // this year only
   /* one row per priest and date: several old posts -> several new posts are shown together in one row */
   const grp=new Map();
@@ -877,11 +888,11 @@ function renderTransfers(reset){
   const L=filteredTransfers(),yr=String(new Date().getFullYear());
   const cur=TR.filter(t=>t.date.startsWith(yr)),moved=new Set(TR.map(t=>t.name)).size;
   const dest=new Map();cur.forEach(t=>dest.set(t.to.n,(dest.get(t.to.n)||0)+1));
-  $('#t-stats').innerHTML=[['users','Transfers in '+yr,TR.length],['church','This month',TR.filter(t=>t.date.startsWith(new Date().toISOString().slice(0,7))).length],['cross','Priests moved',moved],['star','Latest',TR.length?fmt(TR.slice().sort((a,b)=>b.date.localeCompare(a.date))[0].date):'—']]
+  $('#t-stats').innerHTML=[['users','Transfers & appointments '+yr,TR.length],['church','This month',TR.filter(t=>t.date.startsWith(new Date().toISOString().slice(0,7))).length],['cross','Priests',moved],['star','Latest',TR.length?fmt(TR.slice().sort((a,b)=>b.date.localeCompare(a.date))[0].date):'—']]
     .map(([i,k,v])=>`<div class="stat"><div class="ic">${ico(i)}</div><div><b>${v}</b><span>${k}</span></div></div>`).join('');
   tPage=Math.min(Math.max(1,tPage),Math.max(1,Math.ceil(L.length/PAGE)));const a=(tPage-1)*PAGE;
-  $('#t-count').textContent=L.length?`Showing ${a+1}–${Math.min(a+PAGE,L.length)} of ${L.length} transfers`:'No transfers found';
-  $('#t-grid').innerHTML=L.length?transferTable(L.slice(a,a+PAGE)):'<div class="empty">No transfers match these filters.</div>';
+  $('#t-count').textContent=L.length?`Showing ${a+1}–${Math.min(a+PAGE,L.length)} of ${L.length} entries`:'No transfers or appointments found';
+  $('#t-grid').innerHTML=L.length?transferTable(L.slice(a,a+PAGE)):'<div class="empty">No entries match these filters.</div>';
   setPager('#t-pager',tPage,L.length);
 }
 /* priests ordained in the last 180 days, with their appointment once the directory has one */
@@ -891,7 +902,7 @@ function renderNewPriests(){
   const L=PR.filter(p=>!p.ext&&p.status!=='Demised'&&String(p.date_of_ordination||'')>=since)
     .sort((a,b)=>joined(b).localeCompare(joined(a))||String(b.date_of_ordination).localeCompare(String(a.date_of_ordination))||disp(a.name).localeCompare(disp(b.name)));
   const appointed=L.filter(p=>(p.ms||[]).length).length;
-  $('#t-newpriests').innerHTML=L.length?`<details open style="margin:0 0 18px"><summary style="cursor:pointer;font-weight:700">Newly ordained priests (${L.length}) · ${appointed} appointed</summary>
+  $('#t-newpriests').innerHTML=L.length>appointed?`<details open style="margin:0 0 18px"><summary style="cursor:pointer;font-weight:700">Newly ordained priests (${L.length}) · ${appointed} appointed</summary>
     <div class="twrap" style="max-height:60vh;overflow:auto"><table class="ttable"><thead><tr><th>Ordained</th><th>Priest</th><th>Parish / posting</th><th>Joining date</th></tr></thead><tbody>${L.map(p=>`<tr>
     <td class="td-date" data-l="Ordained">${fmt(p.date_of_ordination)}</td>
     <td data-l="Priest"><button class="tn" type="button" data-priest="${esc(p.uid)}">${esc(disp(p.name))}</button></td>
