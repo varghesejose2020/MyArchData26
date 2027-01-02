@@ -431,7 +431,7 @@ async function load(){
   }catch(e){
     ['#p-grid','#r-grid'].forEach(s=>$(s).innerHTML=`<div class="empty">⚠ ${esc(e.message)}. Please check priests.json and parishes.json.</div>`);return;
   }
-  try{const f=await fetch('former.json',{cache:'no-cache'});if(f.ok)FORMER=(await f.json()).parishes||{}}catch(e){}
+  try{const f=await fetch('former.json',{cache:'no-cache'});if(f.ok)FORMER=(await f.json()).parishes||{};Object.entries(FORMER).forEach(([k,v])=>v.id=k)}catch(e){}
   try{const h=await fetch('history.json',{cache:'no-cache'});if(h.ok){const hj=await h.json();HIST=hj.priests||{};HUPD=hj.updated||''}}catch(e){}
   PA.forEach(r=>parishByKey.set(norm(r.parish_name+r.parish_place),r));
   PR.forEach((p,i)=>{p.uid='p'+i;priestByUid.set(p.uid,p);priestByHK.set(`${p.date_of_birth}|${p.date_of_ordination}`,p);
@@ -899,9 +899,60 @@ let trLatest='';
 function markTransfersSeen(){try{if(trLatest)localStorage.setItem('trSeen',trLatest)}catch(e){}const d=$('#tdot');if(d)d.hidden=true}
 /* small picture beside a former priest's name; removed if it fails to load */
 function formerPhoto(f,n){const u=(f.photos||[])[n];return /^https:/.test(u||'')&&!/default_icon/.test(u)?`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()" style="width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:50% 0;vertical-align:middle;margin-right:8px">`:''}
+/* the directory priest a website row refers to, or null if that is not certain enough.
+   Same photo with a shared name word, or else the only priest with exactly that name; never dated before ordination. */
+let LINK=null;
+function formerWho(row,pic){
+  if(!LINK){
+    LINK={pic:new Map(),name:new Map()};
+    const add=(m,k,v)=>(m.get(k)||m.set(k,[]).get(k)).push(v);
+    PR.forEach(p=>{if(picKey(p.photo))add(LINK.pic,picKey(p.photo),p);add(LINK.name,nameWords(p.name).sort().join(' '),p)});
+  }
+  const words=nameWords(row[0]),start=isoDate(row[2]),ok=p=>!(start&&p.date_of_ordination&&start<p.date_of_ordination);
+  if(!words.length)return null;
+  const same=LINK.pic.get(picKey(pic))||[];
+  if(same.length===1&&nameWords(same[0].name).some(w=>words.includes(w)))return ok(same[0])?same[0]:null;
+  const named=LINK.name.get(words.sort().join(' '))||[];
+  return named.length===1&&ok(named[0])?named[0]:null;
+}
+function formerName(f,row,n){
+  const p=formerWho(row,(f.photos||[])[n]);
+  return p?`<button type="button" class="link" data-priest="${esc(p.uid)}">${esc(row[0])}</button>`:`<button type="button" class="link" data-former="${esc(f.id+'|'+n)}">${esc(row[0])}</button>`;
+}
+/* A priest with no directory profile: every parish website record under this name.
+   Records with the same photo are taken as the same person; those matched by name alone are marked. */
+function formerModal(key){
+  const [id,n]=key.split('|'),f0=FORMER[id],row0=f0&&f0.tables[0][+n+1];if(!row0)return;
+  const words=t=>nameWords(t).sort().join(' '),me=words(row0[0]),pic=picKey((f0.photos||[])[+n]);
+  const all=[];
+  Object.values(FORMER).forEach(f=>f.tables[0].slice(1).forEach((row,i)=>{
+    const url=(f.photos||[])[i],k=picKey(url);
+    const samePic=pic&&k===pic&&nameWords(row[0]).some(w=>me.split(' ').includes(w));
+    if(samePic||words(row[0])===me)all.push({f,row,url,k,samePic});
+  }));
+  /* without a photo of our own, borrow one only if every record of this name agrees */
+  const pics=new Set(all.map(a=>a.k).filter(Boolean)),only=pic||(pics.size===1?[...pics][0]:'');
+  const seen=new Set(),list=[],other=[];
+  all.forEach(a=>{
+    const [,designation,from,to]=a.row;
+    const x={designation,parish_name:tidy(a.f.name),parish_place:tidy(a.f.place),start:isoDate(from),end:isoDate(to)};
+    const idk=[x.parish_name,x.parish_place,x.start,x.end,norm(designation)].join('|');if(seen.has(idk))return;seen.add(idk);
+    if(a.k&&only&&a.k!==only)other.push({...x,src:'Same name, different photo'});
+    else list.push({...x,src:a.samePic||(a.f===f0&&a.row===row0)?'Parish website':'Matched by name only'});
+  });
+  const order=(a,b)=>String(b.start).localeCompare(String(a.start));
+  const url=(all.find(a=>a.k&&a.k===only)||{}).url;
+  $('#dlg-body').innerHTML=`<div class="mh">${photo(url||'',row0[0])}<div><h2 id="dlg-title">${esc(row0[0])}</h2><div class="cs">No directory profile linked</div></div>
+    <button class="x" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="mb"><div class="macts"><button class="act" type="button" data-parish="${esc(id)}">← ${esc(tidy(f0.place))} parish</button></div>
+  <h3>Parish postings (${list.length})</h3>${postingItems(list.sort(order))}
+  ${other.length?`<details><summary style="cursor:pointer">Others with this name (${other.length})</summary><p class="note">These may be a different priest.</p>${postingItems(other.sort(order))}</details>`:''}
+  <p class="note">Newest first, from parish websites.</p></div>`;
+  openDlg();
+}
 function formerList(r){
   const f=FORMER[r.parish_id];if(!f)return '';
-  return `<h3>Former ministries</h3>`+f.tables.map(t=>`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">${t.map((row,i)=>`<tr>${row.map((c,j)=>`<${i?'td':'th'} style="text-align:left;vertical-align:top;padding:6px 8px 6px 0;border-bottom:1px solid var(--line)">${i&&!j?formerPhoto(f,i-1):''}${esc(c)}</${i?'td':'th'}>`).join('')}</tr>`).join('')}</table></div>`).join('')+`<p class="note">From the <a href="${esc(f.url)}" target="_blank" rel="noopener">parish website</a>, fetched ${fmt(f.fetched)}.</p>`;
+  return `<h3>Former ministries</h3>`+f.tables.map(t=>`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">${t.map((row,i)=>`<tr>${row.map((c,j)=>`<${i?'td':'th'} style="text-align:left;vertical-align:top;padding:6px 8px 6px 0;border-bottom:1px solid var(--line)">${i&&!j?formerPhoto(f,i-1)+formerName(f,row,i-1):esc(c)}</${i?'td':'th'}>`).join('')}</tr>`).join('')}</table></div>`).join('')+`<p class="note">From the <a href="${esc(f.url)}" target="_blank" rel="noopener">parish website</a>, fetched ${fmt(f.fetched)}.</p>`;
 }
 function parishModal(id){
   const r=PA.find(x=>x.parish_id===id);if(!r)return;
@@ -933,8 +984,8 @@ function openDlg(){if(!dlg.open)dlg.showModal();dlg.querySelector('.mb')?.scroll
 dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close()});
 document.addEventListener('click',e=>{
   if(e.target.closest('a[href]'))return;                 // real links (call, WhatsApp, email) must work normally
-  const pr=e.target.closest('[data-priest]'),pa=e.target.closest('[data-parish]'),nv=e.target.closest('[data-native]'),mi=e.target.closest('[data-mission]');
-  if(pr)priestModal(pr.dataset.priest);else if(pa)parishModal(pa.dataset.parish);else if(nv)nativeModal(nv.dataset.native);else if(mi)missionModal(mi.dataset.mission);
+  const pr=e.target.closest('[data-priest]'),pa=e.target.closest('[data-parish]'),nv=e.target.closest('[data-native]'),mi=e.target.closest('[data-mission]'),fm=e.target.closest('[data-former]');
+  if(pr)priestModal(pr.dataset.priest);else if(pa)parishModal(pa.dataset.parish);else if(nv)nativeModal(nv.dataset.native);else if(mi)missionModal(mi.dataset.mission);else if(fm)formerModal(fm.dataset.former);
 });
 function showTab(t,push){
   ['priests','parishes','native','transfers','missions'].forEach(k=>{$('#panel-'+k).hidden=k!==t;$('#tab-'+k).setAttribute('aria-selected',k===t)});
