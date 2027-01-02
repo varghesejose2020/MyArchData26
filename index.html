@@ -219,6 +219,54 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 calc(4
 @media (min-width:521px){.tabs{overflow-x:auto;scrollbar-width:none}}
 /* crop tall portraits from the bottom, so heads are not cut off */
 img.ph{object-position:50% 0}
+
+/* ---------- analysis tab ---------- */
+.agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;align-items:start;margin-bottom:24px}
+.abox{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px;min-width:0}
+.abox.wide{grid-column:1/-1}
+.abox h3{margin:0;font:700 20px/1.2 'Cormorant Garamond',serif}
+.abox>p{margin:4px 0 10px;font-size:12px;color:var(--muted)}
+.atools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.atools select{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-width:100%}
+.alist{list-style:none;margin:0;padding:0}
+.alist li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.alist .rk{width:22px;text-align:right;color:var(--muted);font-size:12px;flex:none}
+.alist .ph,.alist .ini{width:36px;height:36px;border-radius:50%;flex:none;font-size:12px;object-fit:cover}
+.alist .who{flex:1;min-width:0;overflow-wrap:anywhere}
+.alist .who .link{text-align:left}
+.alist .who small{display:block;color:var(--muted);font-size:12px;line-height:1.4}
+.alist .val{flex:none;font-weight:700;text-align:right;font-size:13px}
+.amore{margin-top:8px}
+@media (max-width:520px){.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 16px}.tab{line-height:1.25;text-align:center}}
+/* ---------- today's ordination day ---------- */
+.od{margin:18px 0 6px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:16px;box-shadow:var(--shadow);padding:14px 14px 12px}
+.od h2{margin:0;font:700 22px/1.2 'Cormorant Garamond',serif;display:flex;gap:8px;align-items:center}
+.od h2 svg{color:var(--gold)}
+.od>p{margin:2px 0 10px;font-size:12px;color:var(--muted)}
+.odl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:8px}
+.odi{display:flex;gap:10px;align-items:center;min-width:0;text-align:left;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.odi:hover{border-color:var(--brand)}
+.odi .ph,.odi .ini{width:44px;height:44px;border-radius:50%;flex:none;font-size:13px;object-fit:cover}
+.odi .who{flex:1;min-width:0;line-height:1.3;overflow-wrap:anywhere}
+.odi .who b{display:block;font-size:14px}
+.odi .who small{color:var(--muted);font-size:12px}
+.odi .who small.jb{display:block;color:var(--gold);font-weight:700}
+.odi .yr{flex:none;text-align:center;min-width:44px;color:var(--brand)}
+.odi .yr b{display:block;font:700 26px/1 'Cormorant Garamond',serif}
+.odi .yr small{font-size:11px;color:var(--muted)}
+.od .btn{margin-top:10px}
+.mapbox{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px;margin-bottom:14px}
+.mapbox h3{margin:0;font:700 20px/1.2 'Cormorant Garamond',serif}
+.mapbox>p{margin:4px 0 10px;font-size:12px;color:var(--muted)}
+#a-map{height:380px;border-radius:12px;background:var(--surface2);position:relative;z-index:0;isolation:isolate;color:#333}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.fchips button{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12px}
+.fchips button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.mpar{list-style:none;margin:12px 0 0;padding:0}
+.mpar li{padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.mpar .link{text-align:left}
+.mpar small{color:var(--muted);font-size:12px}
+.mpar .pr{margin-top:3px;font-size:13px}
 </style>
 </head>
 <body>
@@ -260,6 +308,7 @@ img.ph{object-position:50% 0}
     <button class="tab" role="tab" id="tab-transfers" aria-controls="panel-transfers" aria-selected="false" data-tab="transfers"><svg class="i" aria-hidden="true"><use href="#i-church"/></svg>Transfers &amp; appointments <span class="n" id="n-transfers">…</span><span class="tdot" id="tdot" hidden aria-live="polite"></span></button>
     <button class="tab" role="tab" id="tab-missions" aria-controls="panel-missions" aria-selected="false" data-tab="missions"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg>Missions <span class="n" id="n-missions">…</span></button>
     <button class="tab" role="tab" id="tab-native" aria-controls="panel-native" aria-selected="false" data-tab="native"><svg class="i" aria-hidden="true"><use href="#i-cross"/></svg>Vocations <span class="n" id="n-native">…</span></button>
+    <button class="tab" role="tab" id="tab-analysis" aria-controls="panel-analysis" aria-selected="false" data-tab="analysis"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>Analysis</button>
   </div>
 </nav>
 
@@ -270,6 +319,7 @@ img.ph{object-position:50% 0}
       <div class="rj-track" id="rj-track" tabindex="0"></div>
       <div class="dots" id="rj-dots" role="tablist" aria-label="Choose slide"></div>
     </section>
+    <section class="od" id="od" aria-label="Today's ordination day" hidden></section>
     <div class="stats" id="p-stats"></div>
     <div class="extnote" id="p-extnote" hidden></div>
     <div class="tools">
@@ -315,6 +365,19 @@ img.ph{object-position:50% 0}
     <div class="meta"><span id="v-count"></span><button class="btn" id="v-reset" type="button">Reset filters</button></div>
     <div class="grid" id="v-grid"><div class="empty">Loading…</div></div>
     <nav class="pager" id="v-pager" aria-label="Vocations pages" hidden></nav>
+  </section>
+<section id="panel-analysis" role="tabpanel" aria-labelledby="tab-analysis" hidden>
+    <div class="stats" id="a-stats"></div>
+    <div class="atools"><select id="a-forane" aria-label="Forane"><option value="">All foranes</option></select>
+      <select id="a-role" aria-label="Designation"><option value="">All designations</option><option>Vicar</option><option>Assist. Vicar</option><option>Priest-in-Charge</option></select></div>
+    <section class="mapbox" aria-label="Map of foranes">
+      <h3>Kerala map: priests in parishes</h3>
+      <p>Tap a circle or a forane name to see its parishes and priests. Circle positions are the approximate forane town.</p>
+      <div id="a-map"></div>
+      <div class="fchips" id="a-chips"></div>
+      <div id="a-mlist"></div>
+    </section>
+    <div class="agrid" id="a-grid"><div class="empty">Loading…</div></div>
   </section>
 <section id="panel-transfers" role="tabpanel" aria-labelledby="tab-transfers" hidden>
     <div class="stats" id="t-stats"></div>
@@ -466,11 +529,34 @@ async function load(){
   fill('#p-role',uniq(PR.flatMap(p=>p.ms.map(m=>m.ministry_designation_name))));
   fill('#p-forane',uniq(PR.map(p=>p.forane)));
   fill('#r-forane',uniq(PA.map(r=>r.forane_name)));
+  fill('#a-forane',uniq(PA.map(r=>r.forane_name).filter(x=>x!=='—')));
   fill('#r-cat',uniq(PA.map(r=>r.cat)));
   const sts=['All',...uniq(PR.map(p=>p.status))];
   $('#p-chips').innerHTML=sts.map(s=>`<button class="chip" type="button" data-status="${s==='All'?'':esc(s)}" aria-pressed="${s==='All'}">${esc(s)}</button>`).join('')+(EXT.length?`<button class="chip" type="button" data-status="__ext" aria-pressed="false">Parish list only (${EXT.length})</button>`:'');
-  renderRecent();renderPriests();renderParishes();route();
+  renderRecent();renderOrdDay();renderPriests();renderParishes();route();
 }
+
+/* ---------- today's ordination day ---------- */
+let odAll=false;
+function renderOrdDay(){
+  const now=new Date(),key=d=>String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const on=d=>{
+    const keys=[key(d)];
+    if(keys[0]==='02-28'&&new Date(d.getFullYear(),1,29).getMonth()!==1)keys.push('02-29');
+    return PR.filter(p=>{const m=DATE.exec(p.date_of_ordination||'');return m&&keys.includes(m[2]+'-'+m[3])&&fullAge(p.date_of_ordination)!==null});
+  };
+  const L=on(now).map(p=>({p,y:now.getFullYear()-(+p.date_of_ordination.slice(0,4))})).sort((a,b)=>b.y-a.y||a.p.name.localeCompare(b.p.name));
+  const day=d=>d.getDate()+' '+LONG[d.getMonth()];
+  let next='';
+  if(!L.length)for(let i=1;i<=366&&!next;i++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i),n=on(d).length;if(n)next=`Next: ${day(d)} (${n} priest${n>1?'s':''}).`}
+  const jub={25:'Silver Jubilee',50:'Golden Jubilee',60:'Diamond Jubilee'},show=odAll?L:L.slice(0,6);
+  const el=$('#od');el.hidden=false;
+  el.innerHTML=`<h2>${ico('cross')}Today's ordination day</h2>
+    <p>${day(now)} · ${L.length?L.length+' priest'+(L.length>1?'s':''):'No ordination anniversary today. '+next}</p>
+    <div class="odl">${show.map(({p,y})=>`<button type="button" class="odi" data-priest="${esc(p.uid)}">${photo(p.photo,p.name)}<span class="who"><b>Fr. ${esc(disp(p.name))}</b><small>Ordained ${fmt(p.date_of_ordination)}${p.status==='Active'?'':' · '+esc(p.status)}</small>${jub[y]?`<small class="jb">★ ${jub[y]}</small>`:''}</span><span class="yr"><b>${y}</b><small>${y===1?'year':'years'}</small></span></button>`).join('')}</div>
+    ${L.length>6?`<button type="button" class="btn" id="od-more">${odAll?'Show less':'Show all '+L.length}</button>`:''}`;
+}
+document.addEventListener('click',e=>{if(e.target.id==='od-more'){odAll=!odAll;renderOrdDay()}});
 
 /* ---------- recently joined (dot carousel) ---------- */
 let rjTimer=null;
@@ -1035,16 +1121,150 @@ document.addEventListener('click',e=>{
   else if(dlg.contains(e.target))dlgBack.push({nodes:[...$('#dlg-body').childNodes],top:dlg.querySelector('.mb')?.scrollTop||0});
   if(pr)priestModal(pr.dataset.priest);else if(pa)parishModal(pa.dataset.parish);else if(nv)nativeModal(nv.dataset.native);else if(mi)missionModal(mi.dataset.mission);else if(fm)formerModal(fm.dataset.former);
 });
+/* ---------- analysis tab ---------- */
+const aMore=new Set();
+const yrs=(a,b)=>(new Date(b)-new Date(a))/(365.25*864e5);
+const isParish=r=>r&&/^(parishes|filial)/i.test(r.cat);
+const aPriest=p=>`<button type="button" class="link" data-priest="${esc(p.uid)}">Fr. ${esc(disp(p.name))}</button>`;
+function aList(key,rows,empty){
+  if(!rows.length)return `<div class="cs">${empty||'No records for this selection.'}</div>`;
+  const n=aMore.has(key)?50:10;
+  return `<ol class="alist">${rows.slice(0,n).map((x,i)=>`<li><span class="rk">${i+1}</span>${x.pic!==undefined?photo(x.pic,x.alt):''}<span class="who">${x.title}<small>${x.sub}</small></span><span class="val">${x.val}</span></li>`).join('')}</ol>
+    ${rows.length>10?`<button type="button" class="btn amore" data-amore="${key}">${aMore.has(key)?'Show top 10':'Show top '+Math.min(50,rows.length)}</button>`:''}`;
+}
+const aBox=(title,note,body,wide)=>`<section class="abox${wide?' wide':''}"><h3>${title}</h3><p>${note}</p>${body}</section>`;
+/* longest past terms, from parish website lists; rows with obviously wrong dates or no name are left out */
+function pastTerms(fo,role){
+  const today=new Date().toISOString().slice(0,10),seen=new Set(),out=[];
+  Object.values(FORMER).forEach(f=>{
+    const r=PA.find(x=>x.parish_id===f.id);
+    if(fo&&(!r||r.forane_name!==fo))return;
+    (f.tables[0]||[]).slice(1).forEach((row,i)=>{
+      const [name,des,from,to]=row,a=isoDate(from),b=isoDate(to);
+      if(!nameWords(name).length||!a||!b||a<'1887'||a==='1970-01-01'||b>today||(role&&des!==role))return;
+      const y=yrs(a,b);if(y<=0||y>40)return;
+      const id=nameWords(name).sort().join(' ')+'|'+f.id+'|'+a;if(seen.has(id))return;seen.add(id);
+      out.push({y,f,row,i,a,b,des,r});
+    });
+  });
+  return out.sort((x,y)=>y.y-x.y);
+}
+/* ---------- forane map (Leaflet + OpenStreetMap, loaded only when the tab is opened) ---------- */
+const FPOS={'Alappuzha':[9.498,76.339],'Amboory':[8.505,77.194],'Athirambuzha':[9.668,76.537],'Champakulam':[9.412,76.412],'Changanacherry':[9.445,76.541],
+  'Chenganoor':[9.318,76.611],'Edathua':[9.368,76.475],'Kollam-Ayoor':[8.897,76.860],'Kottayam':[9.592,76.522],'Kudamaloor':[9.623,76.508],
+  'Kurumpanadam':[9.470,76.590],'Manimala':[9.490,76.750],'Muhamma':[9.605,76.362],'Nedumkunnam':[9.510,76.660],'Pulincunnoo':[9.450,76.440],
+  'Thiruvananthapuram':[8.524,76.937],'Thrickodithanam':[9.440,76.570],'Thuruthy':[9.478,76.530]};
+const fkey=n=>tidy(n);
+let MAP=null,mapDots=null,mapLib=null,mapView='';
+function loadMapLib(){
+  if(window.L)return Promise.resolve();
+  return mapLib||(mapLib=new Promise((ok,no)=>{
+    const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css';document.head.appendChild(c);
+    const j=document.createElement('script');j.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';
+    j.onload=ok;j.onerror=()=>{mapLib=null;j.remove();no()};document.head.appendChild(j);
+  }));
+}
+function rowPriests(r,role){
+  return r.priests.filter(q=>tidy(q.name)&&(!role||q.ministry_designation_name===role)).map(q=>{
+    const p=findPriest(q,r);return {id:p?p.uid:extKeyFor(q,r),name:p?p.name:tidy(q.name),role:q.ministry_designation_name||''};
+  });
+}
+function renderMap(){
+  const fo=$('#a-forane').value,role=$('#a-role').value;
+  const F=Object.keys(FPOS).map(n=>{
+    const rows=PA.filter(r=>fkey(r.forane_name)===n),ids=new Set(rows.flatMap(r=>rowPriests(r,role).map(x=>x.id)));
+    return {n,value:rows.length?rows[0].forane_name:'',rows,priests:ids.size};
+  }).filter(f=>f.rows.length);
+  $('#a-chips').innerHTML=F.map(f=>`<button type="button" data-fchip="${esc(f.value)}" aria-pressed="${f.value===fo}">${esc(f.n)} · ${f.priests}</button>`).join('');
+  const sel=F.find(f=>f.value===fo);
+  $('#a-mlist').innerHTML=sel?`<ul class="mpar">${sel.rows.slice().sort((a,b)=>a.parish_name.localeCompare(b.parish_name)).map(r=>{
+    const L=rowPriests(r,role),q=encodeURIComponent(tidy(r.parish_name+' '+r.parish_place+' Kerala'));
+    return `<li><button type="button" class="link" data-parish="${esc(r.parish_id)}">${esc(r.parish_name)}, ${esc(r.parish_place)}</button> <small>· <a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Location</a></small>
+      <div class="pr">${L.length?L.map(x=>`<button type="button" class="link" data-priest="${esc(x.id)}">Fr. ${esc(disp(x.name))}</button> <small>${esc(x.role)}</small>`).join('<br>'):'<small>No priest listed</small>'}</div></li>`}).join('')}</ul>`:'';
+  loadMapLib().then(()=>{
+    if($('#panel-analysis').hidden)return;
+    if(!MAP){
+      MAP=L.map('a-map',{scrollWheelZoom:false});
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(MAP);
+      mapDots=L.layerGroup().addTo(MAP);
+    }
+    MAP.invalidateSize();
+    mapDots.clearLayers();
+    F.forEach(f=>{
+      const on=f.value===fo;
+      L.circleMarker(FPOS[f.n],{radius:6+Math.sqrt(f.priests)*1.6,color:'#fff',weight:2,fillColor:on?'#b8860b':'#8e2a3a',fillOpacity:.85})
+        .bindTooltip(`${esc(f.n)}: ${f.priests} priests`).on('click',()=>pickForane(f.value)).addTo(mapDots);
+    });
+    const view=fo||'all';
+    if(view!==mapView){
+      mapView=view;
+      if(sel)MAP.setView(FPOS[sel.n],12);else MAP.fitBounds(F.map(f=>FPOS[f.n]),{padding:[20,20]});
+    }
+  }).catch(()=>{$('#a-map').innerHTML='<div class="empty">The map could not be loaded. Use the forane names below.</div>'});
+}
+function pickForane(v){const s=$('#a-forane');s.value=s.value===v?'':v;renderAnalysis()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fchip]');if(b)pickForane(b.dataset.fchip)});
+
+function renderAnalysis(){
+  if(!PR.length)return;
+  renderMap();
+  const today=new Date().toISOString().slice(0,10),fo=$('#a-forane').value,role=$('#a-role').value;
+  const active=PR.filter(p=>p.status==='Active');
+  const cur=[];
+  active.forEach(p=>p.ms.forEach(m=>{
+    if(!isParish(m.parish)||!DATE.test(m.join_date||'')||m.join_date>today)return;
+    if(fo&&m.parish.forane_name!==fo)return;
+    if(role&&m.ministry_designation_name!==role)return;
+    cur.push({p,m,y:yrs(m.join_date,today)});
+  }));
+  cur.sort((a,b)=>b.y-a.y);
+  const ordYears=PR.map(p=>fullAge(p.date_of_ordination)).filter(v=>v!==null);
+  const avg=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):'—';
+  $('#a-stats').innerHTML=[['users','Priests',PR.length],['brief','Active',active.length],['star','Avg. years of priesthood',avg(ordYears)],['church','Avg. years in present parish',avg(cur.map(x=>x.y))]]
+    .map(([i,k,v])=>`<div class="stat"><div class="ic">${ico(i)}</div><div><b>${v}</b><span>${k}</span></div></div>`).join('');
+
+  const curRows=cur.map(x=>({pic:x.p.photo,alt:x.p.name,title:aPriest(x.p),val:span(x.m.join_date),
+    sub:`${esc(x.m.ministry_designation_name)} · <button type="button" class="link" data-parish="${esc(x.m.parish.parish_id)}">${esc(x.m.parish_name)}, ${esc(x.m.parish_place)}</button><br>Since ${fmt(x.m.join_date)}`}));
+  const pastRows=pastTerms(fo,role).slice(0,50).map(x=>({pic:(x.f.photos||[])[x.i]||'',alt:x.row[0],title:formerName(x.f,x.row,x.i),val:spanBetween(x.a,x.b),
+    sub:`${esc(x.des||'Designation not recorded')} · ${x.r?`<button type="button" class="link" data-parish="${esc(x.r.parish_id)}">${esc(x.f.name)}, ${esc(x.f.place)}</button>`:esc(x.f.name)}<br>${fmt(x.a)} → ${fmt(x.b)}${x.y>15?' · ⚠ please verify':''}`}));
+
+  const many=PR.map(p=>{
+    const set=new Set(postingHistory(p).list.map(r=>r.pk));
+    p.ms.forEach(m=>{if(isParish(m.parish))set.add(pkey(m))});
+    return {p,n:set.size};
+  }).filter(x=>x.n&&(!fo||x.p.forane===fo)).sort((a,b)=>b.n-a.n||a.p.name.localeCompare(b.p.name))
+    .map(x=>({pic:x.p.photo,alt:x.p.name,title:aPriest(x.p),val:x.n,sub:`${esc(x.p.status)} · Ordained ${fmt(x.p.date_of_ordination)}`}));
+
+  const since=(+today.slice(0,4)-10)+today.slice(4);
+  const changes=PA.filter(r=>FORMER[r.parish_id]&&(!fo||r.forane_name===fo)).map(r=>{
+    const s=new Set(FORMER[r.parish_id].tables[0].slice(1).filter(x=>x[1]==='Vicar'&&isoDate(x[2])>=since&&nameWords(x[0]).length).map(x=>nameWords(x[0]).sort().join(' ')+x[2]));
+    return {r,n:s.size};
+  }).filter(x=>x.n).sort((a,b)=>b.n-a.n||a.r.parish_name.localeCompare(b.r.parish_name))
+    .map(x=>({title:`<button type="button" class="link" data-parish="${esc(x.r.parish_id)}">${esc(x.r.parish_name)}, ${esc(x.r.parish_place)}</button>`,sub:`${esc(x.r.forane_name)} Forane`,val:x.n}));
+
+  $('#a-grid').innerHTML=[
+    aBox('Longest in present parish','Active priests, counted from the joining date to today.',aList('cur',curRows)),
+    aBox('Longest past terms','Single terms from parish website lists. Terms over 15 years may be data-entry errors.',aList('past',pastRows)),
+    aBox('Served in most parishes','Directory priests, including present parish. Only records that could be matched.',aList('many',many)),
+    aBox('Most Vicar changes','Vicars who joined in the last 10 years, as listed on parish websites. Designation filter does not apply.',aList('chg',changes)),
+    fo?'':aBox('Top home parishes','Parishes that have given the most priests.',
+      aList('home',NAT.slice().sort((a,b)=>b.list.length-a.list.length).slice(0,50).map(g=>({title:`<button type="button" class="link" data-native="${esc(g.key)}">${esc(g.name)}</button>`,sub:esc(g.place||''),val:g.list.length}))))
+  ].join('');
+}
+$('#a-forane').onchange=$('#a-role').onchange=()=>renderAnalysis();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-amore]');if(!b)return;const k=b.dataset.amore;aMore.has(k)?aMore.delete(k):aMore.add(k);renderAnalysis()});
+
 function showTab(t,push){
-  ['priests','parishes','native','transfers','missions'].forEach(k=>{$('#panel-'+k).hidden=k!==t;$('#tab-'+k).setAttribute('aria-selected',k===t)});
+  ['priests','parishes','native','transfers','missions','analysis'].forEach(k=>{$('#panel-'+k).hidden=k!==t;$('#tab-'+k).setAttribute('aria-selected',k===t)});
   if(t==='transfers')markTransfersSeen();
+  if(t==='analysis')renderAnalysis();
   if(push)history.replaceState(null,'','#'+t);
 }
 document.querySelectorAll('.tab').forEach(b=>{
   b.onclick=()=>showTab(b.dataset.tab,true);
-  b.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const order=['priests','parishes','transfers','missions','native'],i=order.indexOf(b.dataset.tab),o=order[(i+(e.key==='ArrowRight'?1:4))%5];showTab(o,true);$('#tab-'+o).focus()}};
+  b.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const order=['priests','parishes','transfers','missions','native','analysis'],i=order.indexOf(b.dataset.tab),o=order[(i+(e.key==='ArrowRight'?1:5))%6];showTab(o,true);$('#tab-'+o).focus()}};
 });
-function route(){const h=location.hash.slice(1);showTab(['parishes','native','transfers','missions'].includes(h)?h:'priests')}
+function route(){const h=location.hash.slice(1);showTab(['parishes','native','transfers','missions','analysis'].includes(h)?h:'priests')}
 addEventListener('hashchange',route);
 let tm;const deb=f=>()=>{clearTimeout(tm);tm=setTimeout(f,150)};
 $('#p-q').oninput=deb(()=>renderPriests(true));$('#r-q').oninput=deb(()=>renderParishes(true));
