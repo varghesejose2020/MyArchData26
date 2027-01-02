@@ -315,6 +315,7 @@ img.ph{object-position:50% 0}
   </section>
 <section id="panel-transfers" role="tabpanel" aria-labelledby="tab-transfers" hidden>
     <div class="stats" id="t-stats"></div>
+    <div id="t-newpriests"></div>
     <div class="tools">
       <div class="field"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="t-q" type="search" placeholder="Search priest or parish (from or to)…" aria-label="Search transfers"></div>
       <select id="t-sort" aria-label="Sort"><option value="new">Sort: Newest first</option><option value="old">Oldest first</option><option value="name">Priest A–Z</option></select>
@@ -883,7 +884,22 @@ function renderTransfers(reset){
   $('#t-grid').innerHTML=L.length?transferTable(L.slice(a,a+PAGE)):'<div class="empty">No transfers match these filters.</div>';
   setPager('#t-pager',tPage,L.length);
 }
+/* priests ordained in the last 180 days, with their appointment once the directory has one */
+function renderNewPriests(){
+  const since=new Date(Date.now()-180*864e5).toISOString().slice(0,10);
+  const joined=p=>(p.ms||[]).reduce((a,m)=>String(m.join_date||'')>a?String(m.join_date):a,'');
+  const L=PR.filter(p=>!p.ext&&p.status!=='Demised'&&String(p.date_of_ordination||'')>=since)
+    .sort((a,b)=>joined(b).localeCompare(joined(a))||String(b.date_of_ordination).localeCompare(String(a.date_of_ordination))||disp(a.name).localeCompare(disp(b.name)));
+  const appointed=L.filter(p=>(p.ms||[]).length).length;
+  $('#t-newpriests').innerHTML=L.length?`<details open style="margin:0 0 18px"><summary style="cursor:pointer;font-weight:700">Newly ordained priests (${L.length}) · ${appointed} appointed</summary>
+    <div class="twrap" style="max-height:60vh;overflow:auto"><table class="ttable"><thead><tr><th>Ordained</th><th>Priest</th><th>Parish / posting</th><th>Joining date</th></tr></thead><tbody>${L.map(p=>`<tr>
+    <td class="td-date" data-l="Ordained">${fmt(p.date_of_ordination)}</td>
+    <td data-l="Priest"><button class="tn" type="button" data-priest="${esc(p.uid)}">${esc(disp(p.name))}</button></td>
+    <td class="td-to" data-l="Parish">${(p.ms||[]).length?tplace(p.ms.map(m=>({n:tidy(m.parish_name),pl:tidy(m.parish_place),d:m.ministry_designation_name}))):'Not yet appointed'}</td>
+    <td data-l="Joining date">${(p.ms||[]).length?p.ms.map(m=>`<div class="tp">${m.join_date?fmt(m.join_date):'Not recorded'}</div>`).join(''):'—'}</td></tr>`).join('')}</tbody></table></div></details>`:'';
+}
 function initTransfers(){
+  renderNewPriests();
   buildTransfers();
   $('#n-transfers').textContent=TR.length;
   $('#t-note').textContent=`Transfers are detected from daily snapshots of the directory${Object.keys(HIST).length?'':' (history not loaded)'}; the date shown is the new posting’s start date. Only ${new Date().getFullYear()} is listed; changes before April are only partly known.`;
