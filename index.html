@@ -716,6 +716,13 @@ function buildNative(){
   NAT.forEach(g=>{let best=null,bs=0;PA.forEach(r=>{const a=sim(placeKey(tidy(r.parish_place)),g.pk),b=sim(nameKey(tidy(r.parish_name)),g.nk);
       if(a>=.85&&b>=.8&&a+b>bs){bs=a+b;best=r}});
     if(best){g.pid=best.parish_id;g.name=tidy(best.parish_name);g.place=tidy(best.parish_place)}});
+  /* second try for places written in more than one part, e.g. "Edathua-Koilmuck" or "Kurichy (Santhigiri)".
+     The church name and one part of the place must both agree, and only one parish may qualify. */
+  const parts=x=>tidy(x).split(/\s*[-–,\/()]\s*/).map(norm).filter(Boolean);
+  const loose=x=>nameKey(tidy(x).replace(/\b(syrian|catholic|pilgrim)\b/gi,''));
+  NAT.forEach(g=>{if(g.pid)return;const pl=parts(g.place),nm=loose(g.name);
+    const c=PA.filter(r=>sim(loose(r.parish_name),nm)>=.85&&parts(r.parish_place).some(a=>pl.some(b=>sim(a,b)>=.85)));
+    if(c.length===1){g.pid=c[0].parish_id;g.name=tidy(c[0].parish_name);g.place=tidy(c[0].parish_place)}});
   NAT.forEach(g=>{g.name=parishTitle(g.name);g.place=titleCase(g.place)});
   const same=new Map();NAT.forEach(g=>{const k=norm(g.name+g.place),o=same.get(k);
     if(!o)same.set(k,g);else{o.list.push(...g.list);Object.keys(g.c).forEach(x=>o.c[x]=(o.c[x]||0)+g.c[x]);g.names.forEach((v,x)=>o.names.set(x,v));g.pls.forEach((v,x)=>o.pls.set(x,v));o.pid=o.pid||g.pid}});
