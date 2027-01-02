@@ -139,6 +139,9 @@ svg.i{width:1.1em;height:1.1em;flex:none;stroke:currentColor;fill:none;stroke-wi
 .vlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
 .vlist li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
 .vlist .link{font-weight:700}
+.vlist li.pri{display:flex;gap:10px;align-items:center}
+.vlist li.pri>div{min-width:0}
+.vlist li.pri .ph,.vlist li.pri .ini{width:44px;height:44px;border-width:2px;font-size:14px;flex:none}
 .twrap{margin-bottom:14px}
 .ttable{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:14px}
 .ttable th{position:sticky;top:0;text-align:left;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);background:var(--surface2,var(--bg));padding:12px 14px;border-bottom:1px solid var(--line)}
@@ -755,9 +758,9 @@ function nativeModal(key){
   $('#dlg-body').innerHTML=`<div class="mh"><div class="vc-w"><div class="vc">${g.list.length}</div></div><div><h2 id="dlg-title">${esc(g.name)}</h2>
     <div class="cs">${esc(g.place)} · home parish of ${g.list.length} ${g.list.length===1?'priest':'priests'}</div></div>
     <button class="x" type="button" data-close aria-label="Close">✕</button></div>
-  <div class="mb">${g.pid?`<div class="macts"><button class="act" type="button" data-parish="${esc(g.pid)}">${ico('church')}View parish</button></div>`:''}<ul class="vlist">${g.list.map(p=>{const m=p.main,pre=(m&&m.name_prefix)||'Fr.';return `<li>
+  <div class="mb">${g.pid?`<div class="macts"><button class="act" type="button" data-parish="${esc(g.pid)}">${ico('church')}View parish</button></div>`:''}<ul class="vlist">${g.list.map(p=>{const m=p.main,pre=(m&&m.name_prefix)||'Fr.';return `<li class="pri">${photo(p.photo,p.name)}<div>
     <button class="link" type="button" data-priest="${esc(p.uid)}">${esc(pre+' '+disp(p.name))}</button> <span class="badge b-${esc(p.stcls||p.status)}">${esc(p.status)}</span>
-    <div class="cs">${m?`${esc(m.ministry_designation_name)} · ${esc(tidy(m.parish_name))}${m.parish_place?', '+esc(tidy(m.parish_place)):''}`:'No current posting'}${(DATE.exec(p.date_of_ordination||'')||[])[1]?` · Ordained ${(DATE.exec(p.date_of_ordination))[1]}`:''}</div></li>`}).join('')}</ul></div>`;
+    <div class="cs">${m?`${esc(m.ministry_designation_name)} · ${esc(tidy(m.parish_name))}${m.parish_place?', '+esc(tidy(m.parish_place)):''}`:'No current posting'}${(DATE.exec(p.date_of_ordination||'')||[])[1]?` · Ordained ${(DATE.exec(p.date_of_ordination))[1]}`:''}</div></div></li>`}).join('')}</ul></div>`;
   openDlg();
 }
 
@@ -820,8 +823,8 @@ function missionModal(k){
     <div class="cs">${esc(d.sub||(d.kind==='ab'?'Abroad':''))} · ${d.list.length} ${d.list.length===1?'priest':'priests'}</div></div>
     <button class="x" type="button" data-close aria-label="Close">✕</button></div>
   <div class="mb">${d.facts?`<p class="mfacts">${esc(d.facts)}</p>`:''}${d.site?`<div class="macts"><a class="act" href="${esc(d.site)}" target="_blank" rel="noopener">${ico('globe')}Website</a></div>`:''}
-  <ul class="vlist">${d.list.map(({p,m})=>`<li><button class="link" type="button" data-priest="${esc(p.uid)}">${esc((m.name_prefix||'Fr.')+' '+disp(p.name))}</button> <span class="badge b-${esc(p.stcls||p.status)}">${esc(p.status)}</span>
-    <div class="cs">${esc(m.ministry_designation_name||'')}${tidy(m.parish_name)!==d.name?' · '+esc(tidy(m.parish_name)):''}${m.join_date?' · since '+fmt(m.join_date):''}</div></li>`).join('')}</ul></div>`;
+  <ul class="vlist">${d.list.map(({p,m})=>`<li class="pri">${photo(p.photo,p.name)}<div><button class="link" type="button" data-priest="${esc(p.uid)}">${esc((m.name_prefix||'Fr.')+' '+disp(p.name))}</button> <span class="badge b-${esc(p.stcls||p.status)}">${esc(p.status)}</span>
+    <div class="cs">${esc(m.ministry_designation_name||'')}${tidy(m.parish_name)!==d.name?' · '+esc(tidy(m.parish_name)):''}${m.join_date?' · since '+fmt(m.join_date):''}</div></div></li>`).join('')}</ul></div>`;
   openDlg();
 }
 
